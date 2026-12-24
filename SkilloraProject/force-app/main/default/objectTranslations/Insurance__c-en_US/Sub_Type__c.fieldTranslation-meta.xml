@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Sub Type --></label>
+    <name>Sub_Type__c</name>
+    <picklistValues>
+        <masterLabel>Fire</masterLabel>
+        <translation><!-- Fire --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Term Plan</masterLabel>
+        <translation><!-- Term Plan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Third Party Insurance</masterLabel>
+        <translation><!-- Third Party Insurance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Unit Linked Insurance Plan</masterLabel>
+        <translation><!-- Unit Linked Insurance Plan --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Insurance Type --></label>
+    <name>Insurance_Type__c</name>
+    <picklistValues>
+        <masterLabel>Life Insurance</masterLabel>
+        <translation><!-- Life Insurance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Motor Insurance</masterLabel>
+        <translation><!-- Motor Insurance --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

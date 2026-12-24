@@ -1,0 +1,252 @@
+<template>
+    <div class="dsm-shell">
+        <!-- Header Banner -->
+        <section class="dsm-hero">
+            <div>
+                <p class="dsm-eyebrow">TALENT CAPABILITY MATRIX</p>
+                <h1>Developer Skills Management</h1>
+                <p class="dsm-subtitle">Assign skills, track proficiency &amp; certifications, inspect skill-wise availability, and block duplicates automatically.</p>
+            </div>
+            <div class="dsm-hero-actions">
+                <button class="dsm-btn-primary" onclick={openAddModal}>
+                    <lightning-icon icon-name="utility:add" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>Assign Skill</span>
+                </button>
+                <button class="dsm-btn-glass" onclick={handleRefresh} title="Refresh">
+                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                </button>
+            </div>
+        </section>
+
+        <!-- KPI Strip -->
+        <section class="dsm-kpi-grid">
+            <div class="dsm-kpi dsm-b-indigo">
+                <span>Total Skill Links</span>
+                <strong>{totalAssignments}</strong>
+            </div>
+            <div class="dsm-kpi dsm-b-blue">
+                <span>Active Skills Used</span>
+                <strong>{uniqueSkillsCount}</strong>
+            </div>
+            <div class="dsm-kpi dsm-b-emerald">
+                <span>Available Matches</span>
+                <strong>{availableLinksCount}</strong>
+            </div>
+            <div class="dsm-kpi dsm-b-violet">
+                <span>Expert Proficiency</span>
+                <strong>{expertCount}</strong>
+            </div>
+            <div class="dsm-kpi dsm-b-amber">
+                <span>Certified Entries</span>
+                <strong>{certifiedCount}</strong>
+            </div>
+        </section>
+
+        <!-- Filters & View Toggle -->
+        <section class="dsm-card dsm-toolbar">
+            <lightning-input
+                type="search"
+                variant="label-hidden"
+                placeholder="Search developer, DEV ID, skill, or category..."
+                value={searchKey}
+                onchange={handleSearch}
+                class="dsm-search">
+            </lightning-input>
+            <lightning-combobox variant="label-hidden" value={selectedLevel} options={levelFilterOptions} onchange={handleLevelChange} class="dsm-select"></lightning-combobox>
+            <lightning-combobox variant="label-hidden" value={selectedAvailability} options={availabilityFilterOptions} onchange={handleAvailabilityChange} class="dsm-select"></lightning-combobox>
+            <lightning-combobox variant="label-hidden" value={selectedCertified} options={certifiedFilterOptions} onchange={handleCertifiedChange} class="dsm-select"></lightning-combobox>
+            <template if:true={hasActiveFilters}>
+                <button class="dsm-btn-ghost" onclick={clearFilters}>Clear</button>
+            </template>
+            <div class="dsm-view-switch">
+                <button class={groupedToggleClass} onclick={setGroupedView}>By Skill</button>
+                <button class={tableToggleClass} onclick={setTableView}>Table</button>
+            </div>
+        </section>
+
+        <template if:true={errorMessage}>
+            <div class="dsm-error">{errorMessage}</div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="dsm-card dsm-loading">
+                <lightning-spinner alternative-text="Loading Developer Skills" size="small"></lightning-spinner>
+                <span>Loading developer skills matrix...</span>
+            </div>
+        </template>
+
+        <!-- GROUPED BY SKILL VIEW -->
+        <template if:false={isLoading}>
+            <template if:true={isGroupedView}>
+                <template if:true={hasFilteredGroups}>
+                    <div class="dsm-group-grid">
+                        <template for:each={filteredGroups} for:item="grp">
+                            <article key={grp.skillId} class="dsm-card dsm-group-card">
+                                <div class="dsm-group-head">
+                                    <div>
+                                        <span class="dsm-cat-pill">{grp.category}</span>
+                                        <h3>{grp.skillName}</h3>
+                                    </div>
+                                    <div class="dsm-avail-stat">
+                                        <strong>{grp.availableDevelopers}/{grp.totalDevelopers}</strong>
+                                        <span>Available</span>
+                                    </div>
+                                </div>
+
+                                <div class="dsm-bar-track">
+                                    <div class={grp.barClass} style={grp.barStyle}></div>
+                                </div>
+
+                                <div class="dsm-dev-list">
+                                    <template for:each={grp.developers} for:item="d">
+                                        <div key={d.id} class="dsm-dev-row">
+                                            <div class="dsm-dev-info">
+                                                <div class="dsm-mini-avatar">{d.initials}</div>
+                                                <div>
+                                                    <button class="dsm-link" data-id={d.developerId} onclick={handleOpenDev}>{d.developerName}</button>
+                                                    <div class="dsm-sub">
+                                                        <span class="dsm-code">{d.developerCode}</span>
+                                                        <span>{d.yearsDisplay}</span>
+                                                        <template if:true={d.certified}>
+                                                            <span class="dsm-cert-pill">★ Certified</span>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="dsm-row-right">
+                                                <span class={d.levelClass}>{d.experienceLevel}</span>
+                                                <span class={d.availClass}>{d.availability}</span>
+                                                <div class="dsm-row-actions">
+                                                    <button class="dsm-btn-xs" data-id={d.id} onclick={openEditModal}>Edit</button>
+                                                    <button class="dsm-btn-xs dsm-btn-xs-del" data-id={d.id} onclick={askDelete}>×</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+                </template>
+                <template if:false={hasFilteredGroups}>
+                    <div class="dsm-card dsm-empty">
+                        <h3>No matching skill groups</h3>
+                        <p>Try adjusting filters or assign a skill to a developer.</p>
+                    </div>
+                </template>
+            </template>
+
+            <!-- TABLE VIEW -->
+            <template if:true={isTableView}>
+                <div class="dsm-card dsm-table-card">
+                    <template if:true={hasFilteredRows}>
+                        <div class="dsm-scroll">
+                            <table class="dsm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Developer</th>
+                                        <th>Skill</th>
+                                        <th>Category</th>
+                                        <th>Proficiency</th>
+                                        <th>Experience</th>
+                                        <th>Certified</th>
+                                        <th>Availability</th>
+                                        <th class="dsm-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={filteredRows} for:item="r">
+                                        <tr key={r.id}>
+                                            <td>
+                                                <button class="dsm-link" data-id={r.developerId} onclick={handleOpenDev}>{r.developerName}</button>
+                                                <div class="dsm-sub"><span class="dsm-code">{r.developerCode}</span></div>
+                                            </td>
+                                            <td><strong>{r.skillName}</strong></td>
+                                            <td><span class="dsm-cat-pill">{r.skillCategory}</span></td>
+                                            <td><span class={r.levelClass}>{r.experienceLevel}</span></td>
+                                            <td>{r.yearsDisplay}</td>
+                                            <td>
+                                                <template if:true={r.certified}>
+                                                    <span class="dsm-cert-pill">★ Certified</span>
+                                                </template>
+                                                <template if:false={r.certified}>—</template>
+                                            </td>
+                                            <td><span class={r.availClass}>{r.availability}</span></td>
+                                            <td class="dsm-right dsm-nowrap">
+                                                <button class="dsm-btn-xs" data-id={r.id} onclick={openEditModal}>Edit</button>
+                                                <button class="dsm-btn-xs dsm-btn-xs-del" data-id={r.id} onclick={askDelete}>Remove</button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template if:false={hasFilteredRows}>
+                        <div class="dsm-empty">
+                            <h3>No developer skills found</h3>
+                            <p>Assign skills to developers to power intelligent project matching.</p>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </template>
+
+        <!-- Add / Edit Modal -->
+        <template if:true={isFormOpen}>
+            <div class="dsm-backdrop" onclick={closeFormModal}>
+                <div class="dsm-modal" onclick={stopProp}>
+                    <header class="dsm-modal-head">
+                        <div>
+                            <p class="dsm-eyebrow-dark">{formEyebrow}</p>
+                            <h2>{formTitle}</h2>
+                        </div>
+                        <button class="dsm-close" onclick={closeFormModal}>×</button>
+                    </header>
+                    <div class="dsm-modal-body">
+                        <template if:false={isEditMode}>
+                            <lightning-combobox label="Developer" required value={form.developerId} options={devOptions} data-field="developerId" onchange={handleFormChange}></lightning-combobox>
+                            <lightning-combobox label="Skill" required value={form.skillId} options={skillOptions} data-field="skillId" onchange={handleFormChange}></lightning-combobox>
+                        </template>
+                        <div class="dsm-two-col">
+                            <lightning-combobox label="Proficiency Level" required value={form.experienceLevel} options={levelFormOptions} data-field="experienceLevel" onchange={handleFormChange}></lightning-combobox>
+                            <lightning-input type="number" label="Years of Experience" min="0" step="0.5" value={form.yearsOfExperience} data-field="yearsOfExperience" onchange={handleFormChange}></lightning-input>
+                        </div>
+                        <div class="dsm-two-col dsm-align-end">
+                            <lightning-input type="date" label="Last Used" value={form.lastUsed} data-field="lastUsed" onchange={handleFormChange}></lightning-input>
+                            <lightning-input type="checkbox" label="Verified / Certified" checked={form.certified} data-field="certified" onchange={handleFormChange}></lightning-input>
+                        </div>
+                    </div>
+                    <footer class="dsm-modal-foot">
+                        <button class="dsm-btn-ghost" onclick={closeFormModal}>Cancel</button>
+                        <button class="dsm-btn-primary" disabled={isSaving} onclick={handleSave}>{saveLabel}</button>
+                    </footer>
+                </div>
+            </div>
+        </template>
+
+        <!-- Delete Confirm Modal -->
+        <template if:true={isDeleteOpen}>
+            <div class="dsm-backdrop" onclick={closeDeleteModal}>
+                <div class="dsm-modal dsm-modal-sm" onclick={stopProp}>
+                    <header class="dsm-modal-head">
+                        <div>
+                            <p class="dsm-eyebrow-dark">CONFIRM REMOVAL</p>
+                            <h2>Remove Skill?</h2>
+                        </div>
+                        <button class="dsm-close" onclick={closeDeleteModal}>×</button>
+                    </header>
+                    <div class="dsm-modal-body">
+                        <p class="dsm-confirm-txt">
+                            Remove <strong>{pendingRow.skillName}</strong> from <strong>{pendingRow.developerName}</strong>'s profile?
+                        </p>
+                    </div>
+                    <footer class="dsm-modal-foot">
+                        <button class="dsm-btn-ghost" onclick={closeDeleteModal}>Cancel</button>
+                        <button class="dsm-btn-danger" onclick={confirmDelete}>Remove Skill</button>
+                    </footer>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

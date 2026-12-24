@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project_Team_Size_Check</fullName>
+    <active>true</active>
+    <description>Ensures that the required project team size is within the allowed range.</description>
+    <errorConditionFormula>OR(
+    Team_Size__c &lt; 1,
+    Team_Size__c &gt; 50
+)</errorConditionFormula>
+    <errorDisplayField>Team_Size__c</errorDisplayField>
+    <errorMessage>Team Size must be between 1 and 50.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Skillora Project Tasks Management Page</description>
+    <flexiPage>Skillora_Project_Tasks</flexiPage>
+    <label>Project Tasks</label>
+    <motif>Custom18: Form</motif>
+</CustomTab>

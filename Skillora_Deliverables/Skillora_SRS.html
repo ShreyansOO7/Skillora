@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skillora SRS</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1E293B; font-size: 9.8pt; line-height: 1.45; margin: 0; }
+  .cover { page-break-after: always; text-align: center; padding-top: 90px; }
+  .cover .tag { color: #1E5AA8; font-weight: 700; letter-spacing: 2px; font-size: 11pt; }
+  .cover h1 { font-size: 46pt; color: #0F2942; margin: 12px 0 6px; letter-spacing: 2px; }
+  .cover .sub { font-size: 15pt; color: #475569; margin-bottom: 42px; }
+  .cover-bar { width: 90px; height: 5px; background: linear-gradient(90deg,#1E5AA8,#6A3EB8); margin: 0 auto 30px; border-radius: 3px; }
+  h1.sec { color: #0F2942; font-size: 14pt; border-bottom: 2px solid #1E5AA8; padding-bottom: 4px; margin-top: 18px; page-break-after: avoid; }
+  h2 { color: #1E5AA8; font-size: 11pt; margin: 12px 0 4px; page-break-after: avoid; }
+  p { margin: 5px 0 8px; text-align: justify; }
+  ul { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 8.4pt; page-break-inside: avoid; }
+  th { background: #0F2942; color: #fff; text-align: left; padding: 6px 8px; border: 1px solid #0F2942; }
+  td { padding: 5px 8px; border: 1px solid #CBD5E1; vertical-align: top; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .fig { text-align: center; margin: 12px 0 16px; page-break-inside: avoid; }
+  .fig img { max-width: 100%; border: 1px solid #E2E8F0; border-radius: 6px; }
+  .fig .cap { font-size: 8.2pt; font-style: italic; color: #475569; margin-top: 4px; }
+  .pass { color: #15803D; font-weight: 700; text-align: center; }
+  code { background: #F1F5F9; padding: 1px 4px; border-radius: 3px; font-size: 8pt; font-family: Consolas, monospace; }
+  .kpi-row { display: flex; gap: 10px; margin: 12px 0; }
+  .kpi { flex: 1; background: #EFF6FF; border-left: 4px solid #1E5AA8; padding: 10px; border-radius: 4px; }
+  .kpi .num { font-size: 16pt; font-weight: 800; color: #0F2942; }
+  .kpi .lbl { font-size: 8pt; color: #475569; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="tag">SOFTWARE REQUIREMENTS SPECIFICATION (SRS)</div>
+  <h1>SKILLORA</h1>
+  <div class="cover-bar"></div>
+  <div class="sub">Salesforce-Based Intelligent Developer Project Management<br>and Team Allocation Platform</div>
+  <table style="width:82%; margin: 0 auto; font-size:9.3pt;">
+    <tr><th>Document Attribute</th><th>Value</th></tr>
+    <tr><td>Version</td><td>2.0 — Final Production &amp; Academic Demonstration Release</td></tr>
+    <tr><td>Platform &amp; API</td><td>Salesforce Lightning Platform (API v67.0 / Winter '27)</td></tr>
+    <tr><td>Salesforce Org</td><td>Alias: <code>NewOrg</code> | Org ID: <code>00Dhg000000skFdEAI</code></td></tr>
+    <tr><td>Primary Admin Email</td><td><code>sshreyans75@gmail.com</code></td></tr>
+    <tr><td>Date</td><td>December 2026</td></tr>
+    <tr><td>Apex Test Verification</td><td><strong>16 / 16 Passed (100%)</strong> — Run ID: <code>707hg00000DYZSR</code></td></tr>
+    <tr><td>Component Code Coverage</td><td><strong>82% – 100%</strong> across all 17 Skillora Apex classes &amp; triggers</td></tr>
+  </table>
+</div>
+
+<h1 class="sec">1. Introduction</h1>
+<p>Skillora is a cloud-native Salesforce platform that connects developers with suitable software projects by automating developer registration, skill profiling, intelligent weighted matching, First-Come First-Served (FCFS) team allocation, availability management, deadline restoration, email notifications, security governance, and executive analytics.</p>
+
+<h1 class="sec">2. Purpose &amp; 3. Scope</h1>
+<p>This SRS formally specifies the functional, non-functional, architectural, security, algorithmic, and testing design of Skillora for academic evaluation and live project demonstration. Scope covers all 9 reused custom objects (<code>Project__c</code>, <code>Application__c</code>, <code>Developer__c</code>, <code>Team__c</code>, <code>Team_Member__c</code>, <code>Project_Task__c</code>, <code>Project_Skill__c</code>, <code>Developer_Skill__c</code>, <code>Skill__c</code>) plus <code>Email_Log__c</code> for email auditing.</p>
+
+<h1 class="sec">4. Problem Statement</h1>
+<p>Manual project staffing via spreadsheets and ad-hoc emails causes skill mismatches, double-booked developers, race conditions when multiple applicants claim limited team seats, stale availability records after project deadlines pass, and lack of transparent audit trails.</p>
+
+<h1 class="sec">5. Existing System vs. 6. Proposed System</h1>
+<p>The pre-enhancement audit identified SOQL/email calls inside loops, fragile label-based lookups (leaving <code>Joined_Date__c</code> null on <code>TM-0003..TM-0013</code>), a +5 bonus granted to unmatched developers, missing ongoing-project conflict checks, missing <code>DeveloperTrigger</code> and Scheduled Apex, invalid hardcoded role values, empty sharing rules, and zero Apex test classes, reports, or dashboards. The enhanced Skillora platform resolves every defect while preserving all existing records and custom objects.</p>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="num">9 + 1</div><div class="lbl">Core + Audit Objects</div></div>
+  <div class="kpi"><div class="num">16 / 16</div><div class="lbl">Apex Tests Passed (100%)</div></div>
+  <div class="kpi"><div class="num">82–100%</div><div class="lbl">Component Coverage</div></div>
+  <div class="kpi"><div class="num">7</div><div class="lbl">Email Templates</div></div>
+</div>
+
+<h1 class="sec">7. Functional Requirements</h1>
+<table>
+  <tr><th>ID</th><th>Module</th><th>Requirement</th><th>Implementation</th></tr>
+  <tr><td>FR-01</td><td>Developer ID</td><td>Auto-generate unique <code>DEV-XXXX</code> ID preserving existing records.</td><td><code>Developer__c.Developer_ID__c</code></td></tr>
+  <tr><td>FR-02</td><td>Registration</td><td>Default Active/Available; send welcome + admin email.</td><td><code>DeveloperTrigger</code> + Handler</td></tr>
+  <tr><td>FR-03</td><td>Project Mgmt</td><td>Required skills, team size (1–50), deadline, overdue formula.</td><td><code>Project__c</code> + Rules + Controller</td></tr>
+  <tr><td>FR-04</td><td>Skill Matching</td><td>Weighted proficiency, experience, cert, availability, ongoing check.</td><td><code>SkilloraMatchingController</code></td></tr>
+  <tr><td>FR-05</td><td>FCFS Allocation</td><td>Sort by timestamp; lock Project &amp; Dev rows; enforce 7 checks.</td><td><code>SkilloraProjectAllocationHandler</code></td></tr>
+  <tr><td>FR-06</td><td>Anti-Duplicate</td><td>Block duplicate applications and duplicate team members.</td><td><code>before insert</code> + Handler guards</td></tr>
+  <tr><td>FR-07</td><td>Team Creation</td><td>Create/reuse <code>Team__c</code> &amp; <code>Team_Member__c</code> within capacity.</td><td><code>SkilloraApplicationHandler</code></td></tr>
+  <tr><td>FR-08</td><td>Availability</td><td>Unavailable on assignment; restore daily after deadline.</td><td><code>AvailabilityService</code> + Scheduler/Batch</td></tr>
+  <tr><td>FR-09</td><td>Email System</td><td>7 templates + admin alerts + dedup + <code>Email_Log__c</code> audit.</td><td><code>SkilloraEmailNotification</code></td></tr>
+  <tr><td>FR-10</td><td>Security</td><td>OWD, Role Hierarchy, 3 Permission Sets, Sharing Rules, FLS.</td><td>Roles + PermSets + SharingRules</td></tr>
+  <tr><td>FR-11</td><td>Analytics</td><td>Real skill demand LWC, 6 reports, 5-chart executive dashboard.</td><td>DashboardController + Analytics</td></tr>
+</table>
+
+<h1 class="sec">8. Non-Functional Requirements</h1>
+<ul>
+  <li><b>Governor-Limit Safety:</b> Fully bulkified SOQL, DML, and email dispatch; zero queries inside loops.</li>
+  <li><b>Concurrency Integrity:</b> Sorted <code>FOR UPDATE</code> locking prevents race conditions and deadlocks.</li>
+  <li><b>Security:</b> Least-privilege OWDs (Private/Read), Role Hierarchy, Permission Sets, and Sharing Rules.</li>
+  <li><b>Auditability &amp; Resilience:</b> Exception-safe <code>Messaging.sendEmail(..., false)</code> logged to <code>Email_Log__c</code>.</li>
+  <li><b>Maintainability:</b> Modular trigger/handler architecture, direct API names, 82%–100% test coverage.</li>
+</ul>
+
+<h1 class="sec">9. User Roles &amp; 10. Software/Hardware Requirements</h1>
+<table>
+  <tr><th>Role</th><th>Responsibilities</th><th>Permission Set</th></tr>
+  <tr><td>System Administrator</td><td>Full configuration, security, email logs, scheduled Apex monitoring.</td><td><code>Skillora_Admin</code></td></tr>
+  <tr><td>Skillora Director</td><td>Executive oversight over all projects, teams, and analytics.</td><td>Inherited via Role Hierarchy</td></tr>
+  <tr><td>Skillora Project Manager</td><td>Creates projects/skills, reviews applications, manages teams &amp; tasks.</td><td><code>Skillora_Project_Manager</code></td></tr>
+  <tr><td>Skillora Developer</td><td>Maintains skills, browses projects, applies (FCFS), updates tasks.</td><td><code>Skillora_Developer</code></td></tr>
+</table>
+<p><b>Tech Stack:</b> Salesforce Lightning (API v67.0), Apex, LWC, SOQL, Flow Builder, Salesforce CLI, VS Code, modern Chromium browser, 8 GB RAM recommended.</p>
+
+<h1 class="sec pb">11. System Architecture</h1>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/architecture.png"><div class="cap">Figure 1: Skillora Layered Salesforce System Architecture</div></div>
+
+<h1 class="sec">12. Salesforce Data Model &amp; 13. Object Relationships</h1>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/erd_data_model.png"><div class="cap">Figure 2: Skillora Entity-Relationship Diagram (9 Core Objects + Email_Log__c)</div></div>
+
+<h1 class="sec pb">14. Use Case Diagram</h1>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/use_case.png"><div class="cap">Figure 3: Skillora UML Use Case Diagram</div></div>
+
+<h1 class="sec">15. Activity Diagram</h1>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/activity_diagram.png"><div class="cap">Figure 4: End-to-End Swimlane Activity Diagram</div></div>
+
+<h1 class="sec pb">16. Data Flow Diagram (Level-1)</h1>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/dfd.png"><div class="cap">Figure 5: Skillora Level-1 Data Flow Diagram</div></div>
+
+<h1 class="sec">17. FCFS Allocation Algorithm</h1>
+<p>Eligibility is gated by skill matching, profile status, availability, and ongoing project checks; allocation priority among eligible applicants is strictly First-Come, First-Served by <code>Submission_Timestamp__c ASC, CreatedDate ASC, Id ASC</code> under sorted <code>FOR UPDATE</code> locking.</p>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/fcfs_flow.png"><div class="cap">Figure 6: FCFS Allocation &amp; Concurrency Locking Flowchart</div></div>
+
+<h1 class="sec pb">18. Skill Matching Algorithm</h1>
+<ul>
+  <li><b>Proficiency Ratio:</b> actual ≥ required → 1.0 | diff −1 → 0.75 | diff −2 → 0.50 | else → 0.25.</li>
+  <li><b>Experience Penalty:</b> If developer years &lt; <code>Minimum_Experience__c</code>, multiply skill score by 0.75.</li>
+  <li><b>Certification Bonus:</b> Certified skill receives +0.05 (capped at 1.0).</li>
+  <li><b>Final Score:</b> Weighted average × 100, plus +5 availability bonus <b>only if</b> ≥ 1 skill matches (capped at 100; 0 skills = 0%).</li>
+  <li><b>Eligibility Flag:</b> Active + Available + No Other Ongoing Project + ≥ 1 Matched Skill.</li>
+</ul>
+
+<h1 class="sec">19. Email Notification Workflow</h1>
+<p>7 Classic Email Templates handle Registration, Project Creation, Application Submission, Acceptance, Rejection (with reason), Team Allocation, and Project Completion. Admin alerts route to <code>sshreyans75@gmail.com</code>.</p>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/email_workflow.png"><div class="cap">Figure 7: Automated Email Notification &amp; Audit Workflow</div></div>
+
+<h1 class="sec pb">20. Security Design</h1>
+<table>
+  <tr><th>Layer</th><th>Implementation</th></tr>
+  <tr><td>OWD</td><td><code>Project__c</code>: Public Read Only | <code>Developer__c</code> &amp; <code>Application__c</code>: Private | Child objects: ControlledByParent.</td></tr>
+  <tr><td>Role Hierarchy</td><td><code>CEO → Skillora_Director → Skillora_Project_Manager → Skillora_Developer</code></td></tr>
+  <tr><td>Permission Sets</td><td><code>Skillora_Admin</code>, <code>Skillora_Project_Manager</code>, <code>Skillora_Developer</code></td></tr>
+  <tr><td>Sharing Rules</td><td>Role-based Read on <code>Developer__c</code> &amp; Edit on <code>Application__c</code> for <code>Skillora_Project_Manager</code>.</td></tr>
+</table>
+
+<h1 class="sec">21. Testing Strategy &amp; Verified Results</h1>
+<p>Executed 16 automated tests (<code>SeeAllData=false</code>, Run ID <code>707hg00000DYZSR</code>): <b>16 Passed, 0 Failed (100% Pass Rate)</b> in 11,272 ms.</p>
+<table>
+  <tr><th>Test Class</th><th>Method</th><th>Result</th><th>Time</th></tr>
+  <tr><td><code>SkilloraDeveloperTriggerTest</code></td><td><code>testDeveloperRegistrationDefaultsAndUniqueId</code></td><td class='pass'>Pass</td><td>450 ms</td></tr><tr><td><code>SkilloraDeveloperTriggerTest</code></td><td><code>testDeveloperWithoutEmailDoesNotFail</code></td><td class='pass'>Pass</td><td>77 ms</td></tr><tr><td><code>SkilloraEmailNotificationTest</code></td><td><code>testBulkEmailDeduplicationAndSkippedInvalidAddresses</code></td><td class='pass'>Pass</td><td>434 ms</td></tr><tr><td><code>SkilloraEmailNotificationTest</code></td><td><code>testProjectOpenNotifiesOnlyEligibleMatchedDevelopers</code></td><td class='pass'>Pass</td><td>654 ms</td></tr><tr><td><code>SkilloraControllersTest</code></td><td><code>testInvalidInputsAndValidationRules</code></td><td class='pass'>Pass</td><td>33 ms</td></tr><tr><td><code>SkilloraControllersTest</code></td><td><code>testProjectDashboardTaskTeamAndApplicationControllers</code></td><td class='pass'>Pass</td><td>1438 ms</td></tr><tr><td><code>SkilloraAllocationTest</code></td><td><code>testBulkCapacityProtectionOnSameProject</code></td><td class='pass'>Pass</td><td>2009 ms</td></tr><tr><td><code>SkilloraAllocationTest</code></td><td><code>testDuplicateApplicationAndTeamMemberPrevention</code></td><td class='pass'>Pass</td><td>656 ms</td></tr><tr><td><code>SkilloraAllocationTest</code></td><td><code>testFCFSPriorityCapacityAndTeamCreation</code></td><td class='pass'>Pass</td><td>1115 ms</td></tr><tr><td><code>SkilloraAllocationTest</code></td><td><code>testInactiveUnavailableOngoingAndSkillMismatchRejection</code></td><td class='pass'>Pass</td><td>1057 ms</td></tr><tr><td><code>SkilloraAllocationTest</code></td><td><code>testSimultaneousSameDeveloperTwoProjectsOnlyAcceptsOne</code></td><td class='pass'>Pass</td><td>680 ms</td></tr><tr><td><code>SkilloraAvailabilitySchedulerTest</code></td><td><code>testDeadlineRestorationAndMultipleOngoingProjects</code></td><td class='pass'>Pass</td><td>867 ms</td></tr><tr><td><code>SkilloraAvailabilitySchedulerTest</code></td><td><code>testProjectCompletionRefreshesAvailabilityAndNotifies</code></td><td class='pass'>Pass</td><td>739 ms</td></tr><tr><td><code>SkilloraAvailabilitySchedulerTest</code></td><td><code>testSchedulerSchedulesAndRuns</code></td><td class='pass'>Pass</td><td>125 ms</td></tr><tr><td><code>SkilloraMatchingControllerTest</code></td><td><code>testGetMatchesNullOrNoSkills</code></td><td class='pass'>Pass</td><td>128 ms</td></tr><tr><td><code>SkilloraMatchingControllerTest</code></td><td><code>testSkillMatchingScoringOrderingAndEligibility</code></td><td class='pass'>Pass</td><td>810 ms</td></tr>
+</table>
+<div class="fig"><img src="file:///c:/Users/lenovo/Desktop/salesforce/Skillora_Deliverables/diagrams/test_coverage.png"><div class="cap">Figure 8: Verified Apex Code Coverage by Component</div></div>
+
+<h1 class="sec pb">21.1 Component Coverage Summary</h1>
+<table>
+  <tr><th>Apex Class / Trigger</th><th style="text-align:right;">Coverage</th></tr>
+  <tr><td><code>ApplicationTrigger</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>100%</td></tr><tr><td><code>DeveloperTrigger</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>100%</td></tr><tr><td><code>SkilloraAvailabilityBatch</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>100%</td></tr><tr><td><code>SkilloraDeveloperTriggerHandler</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>98%</td></tr><tr><td><code>ProjectTrigger</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>96%</td></tr><tr><td><code>SkilloraApplicationHandler</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>93%</td></tr><tr><td><code>SkilloraProjectAllocationHandler</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>93%</td></tr><tr><td><code>SkilloraMatchingController</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>92%</td></tr><tr><td><code>SkilloraApplicationController</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>90%</td></tr><tr><td><code>SkilloraAvailabilityService</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>90%</td></tr><tr><td><code>SkilloraEmailNotification</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>90%</td></tr><tr><td><code>SkilloraTeamController</code></td><td style='text-align:right;font-weight:bold;color:#15803D'>90%</td></tr><tr><td><code>SkilloraDashboardController</code></td><td style='text-align:right;font-weight:bold;color:#1E5AA8'>89%</td></tr><tr><td><code>SkilloraAvailabilityScheduler</code></td><td style='text-align:right;font-weight:bold;color:#1E5AA8'>88%</td></tr><tr><td><code>SkilloraProjectEmailHandler</code></td><td style='text-align:right;font-weight:bold;color:#1E5AA8'>88%</td></tr><tr><td><code>SkilloraProjectController</code></td><td style='text-align:right;font-weight:bold;color:#1E5AA8'>87%</td></tr><tr><td><code>SkilloraTaskController</code></td><td style='text-align:right;font-weight:bold;color:#1E5AA8'>82%</td></tr>
+</table>
+
+<h1 class="sec">22. Limitations</h1>
+<ul>
+  <li>Salesforce Developer Edition limits outbound external emails per day; all attempts are safely logged in <code>Email_Log__c</code>.</li>
+  <li>Org-Wide Coverage (69%) includes unrelated pre-existing practice classes; all Skillora components achieve 82%–100%.</li>
+  <li>External developer self-service portal via Experience Cloud is left for future enhancement.</li>
+</ul>
+
+<h1 class="sec">23. Future Scope</h1>
+<ul>
+  <li>Experience Cloud external developer portal with self-registration.</li>
+  <li>AI/ML semantic skill matching and predictive sprint duration modeling.</li>
+  <li>Slack / Teams webhook integration and GitHub PR-based task completion sync.</li>
+  <li>Embedded LWC Skill Match Explorer on Project record pages.</li>
+</ul>
+
+<h1 class="sec">24. Conclusion</h1>
+<p>Skillora has been successfully audited, repaired, enhanced, secured, deployed, and thoroughly tested on Salesforce. With 100% passing unit tests, 82%–100% component coverage, transaction-safe FCFS allocation, automated team provisioning, scheduled deadline availability restoration, audited email automation, and executive analytics, the platform is complete and ready for live academic demonstration.</p>
+
+</body>
+</html>

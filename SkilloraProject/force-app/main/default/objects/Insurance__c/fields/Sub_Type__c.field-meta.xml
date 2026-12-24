@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sub_Type__c</fullName>
+    <label>Sub Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Insurance_Type__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Term Plan</fullName>
+                <default>false</default>
+                <label>Term Plan</label>
+            </value>
+            <value>
+                <fullName>Unit Linked Insurance Plan</fullName>
+                <default>false</default>
+                <label>Unit Linked Insurance Plan</label>
+            </value>
+            <value>
+                <fullName>Third Party Insurance</fullName>
+                <default>false</default>
+                <label>Third Party Insurance</label>
+            </value>
+            <value>
+                <fullName>Fire</fullName>
+                <default>false</default>
+                <label>Fire</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Life Insurance</controllingFieldValue>
+            <valueName>Term Plan</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Life Insurance</controllingFieldValue>
+            <valueName>Unit Linked Insurance Plan</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Motor Insurance</controllingFieldValue>
+            <valueName>Third Party Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Motor Insurance</controllingFieldValue>
+            <valueName>Fire</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

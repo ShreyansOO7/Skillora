@@ -1,0 +1,85 @@
+:host { display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; }
+.sas-layout { display: flex; min-height: 82vh; background: #f4f7fb; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px -18px rgba(15,23,42,0.22); position: relative; }
+
+/* Sidebar */
+.sas-sidebar { width: 240px; flex-shrink: 0; background: linear-gradient(180deg, #0b1f3a 0%, #111c44 65%, #1e1b4b 100%); color: #e2e8f0; display: flex; flex-direction: column; padding: 16px 12px; gap: 14px; }
+.sas-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sas-brand-logo { width: 38px; height: 38px; border-radius: 11px; background: #fff; padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.sas-brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sas-brand strong { display: block; font-size: 16px; font-weight: 800; color: #fff; line-height: 1.1; }
+.sas-brand span { font-size: 10px; color: #a5b4fc; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.sas-mode-switch { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 3px; }
+.sas-mode-btn { border: none; background: transparent; color: #cbd5e1; padding: 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: background 0.16s ease; }
+.sas-mode-active { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+
+.sas-nav { flex: 1; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+.sas-nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; color: #cbd5e1; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease; }
+.sas-nav-btn:hover { background: rgba(255,255,255,0.09); color: #fff; transform: translateX(2px); }
+.sas-nav-active { background: linear-gradient(90deg, rgba(59,130,246,0.38), rgba(124,58,237,0.38)); color: #fff; border: 1px solid rgba(165,180,252,0.35); }
+
+.sas-sidebar-footer { display: flex; align-items: center; gap: 9px; padding: 10px 6px 2px; border-top: 1px solid rgba(255,255,255,0.1); }
+.sas-user-avatar { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sas-user-meta { min-width: 0; }
+.sas-user-meta strong { display: block; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sas-user-meta span { display: block; font-size: 10px; color: #94a3b8; }
+
+/* Main area */
+.sas-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sas-topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.sas-top-left { display: flex; align-items: center; gap: 12px; }
+.sas-menu-btn { display: none; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 16px; cursor: pointer; }
+.sas-crumb { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6d28d9; }
+.sas-topbar h1 { margin: 0; font-size: 19px; font-weight: 800; color: #0b1f3a; }
+.sas-top-right { display: flex; gap: 8px; align-items: center; }
+.sas-top-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; border-radius: 10px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.sas-top-icon { padding: 7px 9px; background: #fff; border-color: #cbd5e1; color: #334155; }
+
+.sas-content { flex: 1; overflow-y: auto; }
+.sas-page { padding: 18px; }
+.sas-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+.sas-head-card { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sas-head-card h2, .sas-card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: #0b1f3a; }
+.sas-head-card p { margin: 0; font-size: 12.5px; color: #64748b; }
+.sas-search { margin-bottom: 12px; max-width: 420px; display: block; }
+.sas-proj-picker { min-width: 280px; } .sas-filter-sel { min-width: 180px; }
+.sas-scroll { overflow-x: auto; }
+.sas-table { width: 100%; border-collapse: collapse; }
+.sas-table th { text-align: left; padding: 10px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.sas-table td { padding: 11px 10px; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; }
+.sas-row-click { cursor: pointer; } .sas-row-click:hover { background: #eff6ff; }
+.sas-code { font-family: Consolas, monospace; background: #eef2ff; color: #3730a3; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+.sas-cat-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #eef2ff; color: #3730a3; font-size: 10.5px; font-weight: 700; }
+.sas-badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+.sas-badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.sas-badge-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.sas-badge-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+.sas-badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.sas-badge-slate { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.sas-muted { color: #64748b; font-size: 12px; }
+.sas-btn-primary { border: none; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border-radius: 10px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.sas-btn-outline { border: 1px solid #cbd5e1; background: #fff; color: #1e40af; border-radius: 10px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.sas-btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.sas-match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.sas-match-card { margin-bottom: 0; }
+.sas-match-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.sas-match-top h3 { margin: 4px 0 0; font-size: 16px; color: #0b1f3a; }
+.sas-score-big { font-size: 24px; font-weight: 800; color: #4f46e5; }
+.sas-bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
+.sas-bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #7c3aed); border-radius: 999px; }
+.sas-match-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #334155; }
+.sas-reason { margin: 6px 0 0; font-size: 11px; color: #b45309; }
+.sas-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sas-kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; gap: 8px; }
+.sas-hint { margin: 12px 0 0; font-size: 11.5px; color: #475569; background: #f8fafc; padding: 10px; border-radius: 10px; }
+.sas-sub-h { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: #0b1f3a; }
+.sas-reports-box { text-align: center; padding: 36px 20px; }
+.sas-reports-box .sas-btn-row { justify-content: center; }
+.sas-empty { text-align: center; color: #64748b; padding: 28px; }
+
+@media (max-width: 900px) {
+    .sas-menu-btn { display: inline-block; }
+    .sas-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 8900; transform: translateX(-100%); transition: transform 0.22s ease; }
+    .sas-sidebar-open { transform: translateX(0); }
+    .sas-match-grid, .sas-two-col { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,15 @@
+Hello {{DEVELOPER_NAME}},
+
+The following Skillora project has been marked as COMPLETED:
+
+- Project Name: {{PROJECT_NAME}}
+- Category: {{PROJECT_CATEGORY}}
+- Completion Status: Completed
+- Project Deadline: {{PROJECT_DEADLINE}}
+
+Your availability status has been re-evaluated automatically based on any remaining ongoing projects.
+
+Thank you for your contribution on Skillora!
+
+Best regards,
+Skillora Platform Team

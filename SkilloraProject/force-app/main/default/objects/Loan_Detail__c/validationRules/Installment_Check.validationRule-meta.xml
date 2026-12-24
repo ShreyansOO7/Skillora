@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Installment_Check</fullName>
+    <active>true</active>
+    <description>This validation rule ensures that paid installments cannot exceed the total number of installments defined for the loan.</description>
+    <errorConditionFormula>Paid_Installments__c &gt;
+Loan__r.Number_of_Installments__c</errorConditionFormula>
+    <errorDisplayField>Paid_Installments__c</errorDisplayField>
+    <errorMessage>Paid Installments cannot exceed total installments.</errorMessage>
+</ValidationRule>

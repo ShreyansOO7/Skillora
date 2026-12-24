@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Task_Completion_Check</fullName>
+    <active>true</active>
+    <description>Ensures that project task completion percentage remains between 0% (0.0) and 100% (1.0). Percent fields store 100% as 1.0 in Salesforce formulas.</description>
+    <errorConditionFormula>OR(
+    Completion__c &lt; 0,
+    Completion__c &gt; 1
+)</errorConditionFormula>
+    <errorDisplayField>Completion__c</errorDisplayField>
+    <errorMessage>Completion must be between 0 and 100.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OPP_Delivery_Date_Required</fullName>
+    <active>true</active>
+    <description>Requires Delivery Date when the opportunity stage is Closed Won or Negotiation/Review.</description>
+    <errorConditionFormula>AND(
+    OR(
+        ISPICKVAL(StageName, &quot;Closed Won&quot;),
+        ISPICKVAL(StageName, &quot;Negotiation/Review&quot;)
+    ),
+    ISBLANK(Delivery_Date__c)
+)</errorConditionFormula>
+    <errorDisplayField>Delivery_Date__c</errorDisplayField>
+    <errorMessage>Delivery Date is required when the opportunity is in Closed Won or Negotiation/Review stage.</errorMessage>
+</ValidationRule>

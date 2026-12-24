@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>CHILD_NAME</field>
+    </columns>
+    <columns>
+        <field>Project_Skill__c.Required_Level__c</field>
+    </columns>
+    <columns>
+        <field>Project_Skill__c.Minimum_Experience__c</field>
+    </columns>
+    <columns>
+        <field>Project_Skill__c.Priority__c</field>
+    </columns>
+    <description>Most demanded technical skills across Skillora projects.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Project_Skill__c.Skill__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Skillora Skill Demand</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntityCustomEntity$Project__c$Project_Skill__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

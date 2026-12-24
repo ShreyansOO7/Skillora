@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Paid_Amount_Check</fullName>
+    <active>true</active>
+    <description>This validation rule ensures that paid amount cannot be greater than the total loan amount.</description>
+    <errorConditionFormula>Paid_Amount__c &gt; Loan_Amount__c</errorConditionFormula>
+    <errorDisplayField>Paid_Amount__c</errorDisplayField>
+    <errorMessage>Paid Amount cannot be greater than Loan Amount.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Notification sent with team allocation details after a team member record is created.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Skillora Team Allocation</name>
+    <style>none</style>
+    <subject>Skillora - Team Allocation Confirmed: {{TEAM_NAME}}</subject>
+    <type>text</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

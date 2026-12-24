@@ -1,0 +1,244 @@
+<template>
+    <div class="st-shell">
+
+        <!-- HERO HEADER -->
+        <header class="st-header st-animate-in">
+            <div>
+                <span class="st-eyebrow">SKILLORA WORKSPACE • TEAM MANAGEMENT</span>
+                <h1>Teams &amp; Allocations</h1>
+                <p>View automatically formed project teams, monitor capacity utilization, update status, and inspect every assigned developer.</p>
+            </div>
+            <div class="st-header-actions">
+                <button class="st-btn-icon-glass" title="Refresh teams" onclick={handleRefresh}>
+                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                </button>
+                <button class="st-btn-glass" onclick={handleOpenTeamListStandard}>
+                    <lightning-icon icon-name="utility:open" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>Standard List</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI STRIP -->
+        <section class="st-stats-row st-animate-in st-delay-1">
+            <div class="st-stat-pill" data-status="All" onclick={handleQuickStatus}>
+                <span class="st-stat-num">{totalTeams}</span>
+                <span class="st-stat-lbl">Total Teams</span>
+            </div>
+            <div class="st-stat-pill st-pill-emerald" data-status="Active" onclick={handleQuickStatus}>
+                <span class="st-stat-num">{activeTeams}</span>
+                <span class="st-stat-lbl">Active</span>
+            </div>
+            <div class="st-stat-pill st-pill-amber" data-status="Forming" onclick={handleQuickStatus}>
+                <span class="st-stat-num">{formingTeams}</span>
+                <span class="st-stat-lbl">Forming</span>
+            </div>
+            <div class="st-stat-pill st-pill-indigo" data-status="Completed" onclick={handleQuickStatus}>
+                <span class="st-stat-num">{completedTeams}</span>
+                <span class="st-stat-lbl">Completed</span>
+            </div>
+            <div class="st-stat-pill st-pill-blue">
+                <span class="st-stat-num">{totalActiveMembers}</span>
+                <span class="st-stat-lbl">Assigned Members</span>
+            </div>
+        </section>
+
+        <!-- TOOLBAR -->
+        <section class="st-toolbar st-animate-in st-delay-1">
+            <div class="st-search-wrap">
+                <lightning-input
+                    type="search"
+                    label="Search Teams"
+                    variant="label-hidden"
+                    placeholder="Search by team name, project name, lead, or member..."
+                    value={searchKey}
+                    onchange={handleSearch}>
+                </lightning-input>
+            </div>
+            <lightning-combobox
+                label="Status"
+                variant="label-hidden"
+                value={selectedStatus}
+                options={statusOptions}
+                onchange={handleStatusChange}>
+            </lightning-combobox>
+            <template if:true={hasActiveFilters}>
+                <button class="st-clear-btn" onclick={clearFilters}>Clear Filters</button>
+            </template>
+        </section>
+
+        <template if:true={errorMessage}>
+            <div class="st-error-box">
+                <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                <span>{errorMessage}</span>
+                <button class="st-btn-row" onclick={handleRefresh}>Retry</button>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="st-loading">
+                <lightning-spinner alternative-text="Loading teams" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={hasFilteredTeams}>
+                <div class="st-grid">
+                    <template for:each={filteredTeams} for:item="team">
+                        <article class="st-card" key={team.id}>
+                            <div class="st-card-head">
+                                <div class="st-title-wrap">
+                                    <h2>{team.name}</h2>
+                                    <button class="st-project-link" data-id={team.projectId} data-object="Project__c" onclick={handleOpenRecord}>
+                                        <lightning-icon icon-name="utility:work_order" size="xx-small"></lightning-icon>
+                                        <span>{team.projectNameDisplay}</span>
+                                    </button>
+                                </div>
+                                <span class={team.statusClass}>{team.status}</span>
+                            </div>
+
+                            <div class="st-meta-grid">
+                                <div class="st-meta-tile">
+                                    <span>Team Size</span>
+                                    <strong>{team.activeMemberCount} / {team.capacityDisplay}</strong>
+                                </div>
+                                <div class="st-meta-tile">
+                                    <span>Team Lead</span>
+                                    <strong>{team.teamLeadDisplay}</strong>
+                                </div>
+                                <div class="st-meta-tile">
+                                    <span>Project Status</span>
+                                    <strong>{team.projectStatusDisplay}</strong>
+                                </div>
+                                <div class="st-meta-tile">
+                                    <span>Formed</span>
+                                    <strong>{team.formationDateDisplay}</strong>
+                                </div>
+                            </div>
+
+                            <div class="st-cap-wrap">
+                                <div class="st-cap-top">
+                                    <span>Capacity Fill</span>
+                                    <strong>{team.fillPercent}%</strong>
+                                </div>
+                                <div class="st-track">
+                                    <div class={team.fillBarClass} style={team.fillStyle}></div>
+                                </div>
+                            </div>
+
+                            <div class="st-member-chips">
+                                <template if:true={team.hasMembers}>
+                                    <template for:each={team.previewMembers} for:item="m">
+                                        <span class="st-chip" key={m.id}>{m.developerName}</span>
+                                    </template>
+                                </template>
+                                <template if:false={team.hasMembers}>
+                                    <span class="st-muted">No members allocated yet</span>
+                                </template>
+                            </div>
+
+                            <div class="st-card-actions">
+                                <button class="st-btn-primary" data-id={team.id} onclick={openTeamModal}>
+                                    View Roster ({team.memberCount})
+                                </button>
+                                <button class="st-btn-outline" data-id={team.id} data-object="Team__c" onclick={handleOpenRecord}>
+                                    Open Record
+                                </button>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={hasFilteredTeams}>
+                <div class="st-empty">
+                    <lightning-icon icon-name="utility:groups" size="medium"></lightning-icon>
+                    <h2>No teams found</h2>
+                    <p>Teams are automatically created when eligible project applications are accepted through FCFS allocation.</p>
+                </div>
+            </template>
+        </template>
+
+        <!-- TEAM ROSTER MODAL -->
+        <template if:true={isModalOpen}>
+            <div class="st-backdrop" onclick={closeTeamModal}>
+                <div class="st-modal" onclick={stopProp}>
+                    <div class="st-modal-head">
+                        <div>
+                            <span class="st-eyebrow">TEAM DETAILS &amp; ROSTER</span>
+                            <h2>{activeTeam.name}</h2>
+                            <p class="st-modal-sub">
+                                Project: <strong>{activeTeam.projectNameDisplay}</strong> • Lead: <strong>{activeTeam.teamLeadDisplay}</strong> • {activeTeam.activeMemberCount}/{activeTeam.capacityDisplay} Active
+                            </p>
+                        </div>
+                        <button class="st-modal-close" onclick={closeTeamModal}>
+                            <lightning-icon icon-name="utility:close" size="small" variant="inverse"></lightning-icon>
+                        </button>
+                    </div>
+
+                    <div class="st-modal-toolbar">
+                        <lightning-combobox
+                            label="Team Status"
+                            value={activeTeam.status}
+                            options={editStatusOptions}
+                            onchange={handleModalStatusChange}>
+                        </lightning-combobox>
+                        <button class="st-btn-outline" data-id={activeTeam.projectId} data-object="Project__c" onclick={handleOpenRecord}>
+                            Open Project
+                        </button>
+                    </div>
+
+                    <div class="st-modal-body">
+                        <template if:true={activeTeam.hasMembers}>
+                            <div class="st-table-scroll">
+                                <table class="st-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Developer</th>
+                                            <th>Developer ID</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Match Score</th>
+                                            <th>Joined Date</th>
+                                            <th>Status</th>
+                                            <th class="st-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={activeTeam.members} for:item="mem">
+                                            <tr key={mem.id}>
+                                                <td>
+                                                    <button class="st-inline-link" data-id={mem.developerId} data-object="Developer__c" onclick={handleOpenRecord}>
+                                                        {mem.developerName}
+                                                    </button>
+                                                </td>
+                                                <td><span class="st-code-chip">{mem.developerCodeDisplay}</span></td>
+                                                <td>{mem.developerEmailDisplay}</td>
+                                                <td>{mem.role}</td>
+                                                <td class="st-num">{mem.scoreDisplay}</td>
+                                                <td class="st-num">{mem.joinDateDisplay}</td>
+                                                <td><span class={mem.statusClass}>{mem.status}</span></td>
+                                                <td class="st-right">
+                                                    <button class="st-btn-row" data-id={mem.id} data-object="Team_Member__c" onclick={handleOpenRecord}>View</button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={activeTeam.hasMembers}>
+                            <div class="st-empty-inline">No developers assigned to this team yet.</div>
+                        </template>
+                    </div>
+
+                    <div class="st-modal-foot">
+                        <button class="st-btn-outline" data-id={activeTeam.id} data-object="Team__c" onclick={handleOpenRecord}>Open Team Record</button>
+                        <button class="st-btn-primary" onclick={closeTeamModal}>Done</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

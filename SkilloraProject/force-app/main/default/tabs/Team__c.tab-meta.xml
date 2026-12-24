@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customObject>true</customObject>
+    <description>Manages project teams, team leads, team formation, and team lifecycle in Skillora.</description>
+    <motif>Custom84: Presenter</motif>
+</CustomTab>

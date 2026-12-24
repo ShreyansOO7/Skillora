@@ -1,0 +1,17 @@
+Hello {{DEVELOPER_NAME}},
+
+Welcome to Skillora — the Intelligent Developer Project Management and Team Allocation Platform!
+
+Your developer profile has been registered successfully. Here are your profile details:
+- Developer ID: {{DEVELOPER_ID}}
+- Email: {{DEVELOPER_EMAIL}}
+- Profile Status: {{PROFILE_STATUS}}
+- Availability: {{AVAILABILITY}}
+
+Next Steps:
+1. Add your technical skills, proficiency levels, and years of experience.
+2. Watch for project invitations matching your skill set.
+3. Apply early — Skillora allocates projects on a First-Come, First-Served (FCFS) basis among eligible developers.
+
+Best regards,
+Skillora Platform Team

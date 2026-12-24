@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Project Skill</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Project Skills</value>
+    </caseValues>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Minimum Experience cannot be negative. --></errorMessage>
+        <name>ProjectSkill_Experience_Check</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Skill Weight must be between 0 and 100. --></errorMessage>
+        <name>ProjectSkill_Weight_Check</name>
+    </validationRules>
+</CustomObjectTranslation>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0070D2</headerColor>
+        <logo>Skillora_Logo</logo>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
+    </brand>
+    <description>Skillora is a project and team management platform that matches developers with projects based on their skills, experience, and availability.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Skillora</label>
+    <navType>Standard</navType>
+    <tabs>Skillora_Home</tabs>
+    <tabs>Skillora_Developer_Portal</tabs>
+    <tabs>Developer__c</tabs>
+    <tabs>Skillora_Skills</tabs>
+    <tabs>Skillora_Developer_Skills</tabs>
+    <tabs>Skillora_Projects</tabs>
+    <tabs>Application__c</tabs>
+    <tabs>Skillora_Teams</tabs>
+    <tabs>Skillora_Team_Members</tabs>
+    <tabs>Skillora_Project_Tasks</tabs>
+    <tabs>Skill__c</tabs>
+    <tabs>Developer_Skill__c</tabs>
+    <tabs>Project_Skill__c</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>Email_Log__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>Skillora_UtilityBar</utilityBar>
+</CustomApplication>

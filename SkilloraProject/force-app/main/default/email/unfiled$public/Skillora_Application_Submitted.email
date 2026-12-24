@@ -1,0 +1,15 @@
+Hello {{DEVELOPER_NAME}},
+
+Thank you for applying on Skillora. Your application has been received and queued for First-Come, First-Served (FCFS) evaluation.
+
+Application Details:
+- Application #: {{APPLICATION_NAME}}
+- Project: {{PROJECT_NAME}}
+- Applied Date: {{APPLIED_DATE}}
+- Match Score: {{MATCH_SCORE}}%
+- Current Status: {{APPLICATION_STATUS}}
+
+You will receive another email once the allocation decision is finalized.
+
+Best regards,
+Skillora Platform Team

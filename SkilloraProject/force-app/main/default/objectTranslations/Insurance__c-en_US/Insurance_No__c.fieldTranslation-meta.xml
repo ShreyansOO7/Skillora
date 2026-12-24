@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Insurance No --></label>
+    <name>Insurance_No__c</name>
+    <picklistValues>
+        <masterLabel>INS-000</masterLabel>
+        <translation><!-- INS-000 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>INS-001</masterLabel>
+        <translation><!-- INS-001 --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

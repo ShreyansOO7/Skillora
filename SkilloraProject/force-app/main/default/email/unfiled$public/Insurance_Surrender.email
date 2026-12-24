@@ -1,0 +1,14 @@
+Dear Managers,
+
+The below insurance has been surrendered.
+
+Insurance Name: {!Insurance__c.Sub_Type__c}
+
+Insurance Value: {!Insurance__c.Insurance_Value__c}
+
+Date of Surrender: {!Insurance__c.Date_of_Surrender__c}
+
+Maturity Date: {!Insurance__c.Maturity_Date__c}
+
+Regards,
+Insurance Team

@@ -1,0 +1,813 @@
+<template>
+    <div class="sp-shell">
+
+        <!-- HERO HEADER -->
+        <header class="sp-header sp-animate-in">
+            <div class="sp-header-left">
+                <span class="sp-eyebrow">SKILLORA WORKSPACE • PROJECT DIRECTORY</span>
+                <h1>Projects &amp; Team Allocation</h1>
+                <p>Search, filter, match skilled developers, review FCFS applications, inspect team rosters, and track tasks in one workspace.</p>
+            </div>
+            <div class="sp-header-actions">
+                <button class="sp-btn-icon-glass" title="Refresh projects" onclick={handleRefresh}>
+                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                </button>
+                <button class="sp-btn-glass" onclick={handleNewProjectStandard}>
+                    <lightning-icon icon-name="utility:open" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>Standard Form</span>
+                </button>
+                <button class="sp-btn-primary" onclick={openCreateModal}>
+                    <lightning-icon icon-name="utility:add" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>New Project</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- SUMMARY KPI STRIP -->
+        <section class="sp-stats-row sp-animate-in sp-delay-1">
+            <div class="sp-stat-pill" data-status="All" onclick={handleQuickStatus}>
+                <span class="sp-stat-num">{totalCount}</span>
+                <span class="sp-stat-lbl">Total</span>
+            </div>
+            <div class="sp-stat-pill sp-pill-emerald" data-status="Open" onclick={handleQuickStatus}>
+                <span class="sp-stat-num">{openCount}</span>
+                <span class="sp-stat-lbl">Open</span>
+            </div>
+            <div class="sp-stat-pill sp-pill-blue" data-status="Claimed" onclick={handleQuickStatus}>
+                <span class="sp-stat-num">{claimedCount}</span>
+                <span class="sp-stat-lbl">Claimed</span>
+            </div>
+            <div class="sp-stat-pill sp-pill-amber" data-status="In Progress" onclick={handleQuickStatus}>
+                <span class="sp-stat-num">{inProgressCount}</span>
+                <span class="sp-stat-lbl">In Progress</span>
+            </div>
+            <div class="sp-stat-pill sp-pill-indigo" data-status="Completed" onclick={handleQuickStatus}>
+                <span class="sp-stat-num">{completedCount}</span>
+                <span class="sp-stat-lbl">Completed</span>
+            </div>
+            <div class="sp-stat-pill sp-pill-rose" data-status="All" onclick={handleQuickOverdue}>
+                <span class="sp-stat-num">{overdueCount}</span>
+                <span class="sp-stat-lbl">Overdue</span>
+            </div>
+        </section>
+
+        <!-- SEARCH & FILTER TOOLBAR -->
+        <section class="sp-toolbar sp-animate-in sp-delay-1">
+            <div class="sp-search-wrap">
+                <lightning-input
+                    type="search"
+                    label="Search Projects"
+                    variant="label-hidden"
+                    placeholder="Search by project name, category, description, or lead ID..."
+                    value={searchKey}
+                    onchange={handleSearch}>
+                </lightning-input>
+            </div>
+            <lightning-combobox
+                label="Status"
+                variant="label-hidden"
+                value={selectedStatus}
+                options={statusOptions}
+                placeholder="All Statuses"
+                onchange={handleStatusChange}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Priority"
+                variant="label-hidden"
+                value={selectedPriority}
+                options={priorityOptions}
+                placeholder="All Priorities"
+                onchange={handlePriorityChange}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Sort"
+                variant="label-hidden"
+                value={sortBy}
+                options={sortOptions}
+                onchange={handleSortChange}>
+            </lightning-combobox>
+            <div class="sp-view-toggle">
+                <button class={cardToggleClass} title="Card View" onclick={showCardView}>
+                    <lightning-icon icon-name="utility:tile_card_list" size="xx-small"></lightning-icon>
+                </button>
+                <button class={tableToggleClass} title="Table View" onclick={showTableView}>
+                    <lightning-icon icon-name="utility:table" size="xx-small"></lightning-icon>
+                </button>
+            </div>
+        </section>
+
+        <!-- ACTIVE FILTER CHIP -->
+        <template if:true={hasActiveFilters}>
+            <div class="sp-filter-bar">
+                <span>Showing <strong>{filteredProjects.length}</strong> of <strong>{totalCount}</strong> projects</span>
+                <button class="sp-clear-btn" onclick={clearFilters}>
+                    <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                    <span>Clear filters</span>
+                </button>
+            </div>
+        </template>
+
+        <!-- ERROR STATE -->
+        <template if:true={errorMessage}>
+            <div class="sp-error-box">
+                <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                <span>{errorMessage}</span>
+                <button class="sp-btn-row" onclick={handleRefresh}>Retry</button>
+            </div>
+        </template>
+
+        <!-- LOADING SKELETON -->
+        <template if:true={isLoading}>
+            <div class="sp-grid">
+                <div class="sp-skel-card"></div>
+                <div class="sp-skel-card"></div>
+                <div class="sp-skel-card"></div>
+                <div class="sp-skel-card"></div>
+                <div class="sp-skel-card"></div>
+                <div class="sp-skel-card"></div>
+            </div>
+        </template>
+
+        <!-- PROJECT LIST -->
+        <template if:false={isLoading}>
+            <template if:true={hasFilteredProjects}>
+
+                <!-- CARD VIEW -->
+                <template if:true={isCardView}>
+                    <div class="sp-grid">
+                        <template for:each={filteredProjects} for:item="project">
+                            <article class="sp-card" key={project.id}>
+                                <div class="sp-card-top-bar"></div>
+                                <div class="sp-card-head">
+                                    <div class="sp-card-title-wrap">
+                                        <h2>{project.name}</h2>
+                                        <span class="sp-category-pill">{project.categoryDisplay}</span>
+                                    </div>
+                                    <span class={project.statusClass}>{project.status}</span>
+                                </div>
+
+                                <p class="sp-desc">{project.descriptionDisplay}</p>
+
+                                <div class="sp-meta-grid">
+                                    <div class="sp-meta-tile">
+                                        <span>Team Size</span>
+                                        <strong>{project.teamSizeDisplay}</strong>
+                                    </div>
+                                    <div class="sp-meta-tile">
+                                        <span>Priority</span>
+                                        <strong class={project.priorityTextClass}>{project.priorityDisplay}</strong>
+                                    </div>
+                                    <div class="sp-meta-tile">
+                                        <span>Deadline</span>
+                                        <strong>{project.deadlineDisplay}</strong>
+                                    </div>
+                                    <div class="sp-meta-tile">
+                                        <span>Timeline</span>
+                                        <strong class={project.timelineClass}>{project.timelineLabel}</strong>
+                                    </div>
+                                </div>
+
+                                <template if:true={project.assignedDeveloperCode}>
+                                    <div class="sp-lead-strip">
+                                        <lightning-icon icon-name="utility:user" size="xx-small"></lightning-icon>
+                                        <span>Lead ID: <strong>{project.assignedDeveloperCode}</strong></span>
+                                    </div>
+                                </template>
+
+                                <div class="sp-card-actions">
+                                    <button class="sp-btn-workspace" data-id={project.id} onclick={openWorkspace}>
+                                        <lightning-icon icon-name="utility:apps" size="xx-small" variant="inverse"></lightning-icon>
+                                        <span>Workspace</span>
+                                    </button>
+                                    <button class="sp-btn-outline" data-id={project.id} onclick={handleView}>View</button>
+                                    <button class="sp-btn-outline" data-id={project.id} onclick={handleEdit}>Edit</button>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- TABLE VIEW -->
+                <template if:true={isTableView}>
+                    <div class="sp-table-card sp-animate-in">
+                        <div class="sp-table-scroll">
+                            <table class="sp-table">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Category</th>
+                                        <th>Team Size</th>
+                                        <th>Priority</th>
+                                        <th>Deadline</th>
+                                        <th>Lead ID</th>
+                                        <th>Status</th>
+                                        <th class="sp-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={filteredProjects} for:item="project">
+                                        <tr key={project.id} class="sp-table-row">
+                                            <td>
+                                                <strong class="sp-tbl-name">{project.name}</strong>
+                                                <span class="sp-tbl-sub">{project.timelineLabel}</span>
+                                            </td>
+                                            <td><span class="sp-category-pill">{project.categoryDisplay}</span></td>
+                                            <td><strong class="sp-num">{project.teamSizeDisplay}</strong></td>
+                                            <td><span class={project.priorityBadgeClass}>{project.priorityDisplay}</span></td>
+                                            <td class="sp-num">{project.deadlineDisplay}</td>
+                                            <td>
+                                                <template if:true={project.assignedDeveloperCode}>
+                                                    <span class="sp-code-chip">{project.assignedDeveloperCode}</span>
+                                                </template>
+                                                <template if:false={project.assignedDeveloperCode}>—</template>
+                                            </td>
+                                            <td><span class={project.statusClass}>{project.status}</span></td>
+                                            <td class="sp-right">
+                                                <div class="sp-tbl-actions">
+                                                    <button class="sp-btn-row-primary" data-id={project.id} onclick={openWorkspace}>Workspace</button>
+                                                    <button class="sp-btn-row" data-id={project.id} onclick={handleView}>View</button>
+                                                    <button class="sp-btn-row" data-id={project.id} onclick={handleEdit}>Edit</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </template>
+            </template>
+
+            <!-- EMPTY STATE -->
+            <template if:false={hasFilteredProjects}>
+                <div class="sp-empty">
+                    <div class="sp-empty-icon">
+                        <lightning-icon icon-name="utility:search" size="medium"></lightning-icon>
+                    </div>
+                    <h2>No matching projects found</h2>
+                    <p>Try adjusting your search keywords or filters, or create a brand new project.</p>
+                    <div class="sp-empty-actions">
+                        <template if:true={hasActiveFilters}>
+                            <button class="sp-btn-outline" onclick={clearFilters}>Clear Filters</button>
+                        </template>
+                        <button class="sp-btn-workspace" onclick={openCreateModal}>Create Project</button>
+                    </div>
+                </div>
+            </template>
+        </template>
+
+        <!-- =============================================
+             MODAL 1: CREATE PROJECT
+        ============================================== -->
+        <template if:true={isCreateModalOpen}>
+            <div class="sp-backdrop" onclick={closeCreateModal}>
+                <div class="sp-modal sp-modal-md" onclick={stopProp}>
+                    <div class="sp-modal-head">
+                        <div>
+                            <span class="sp-eyebrow-dark">NEW PROJECT</span>
+                            <h2>Create Skillora Project</h2>
+                        </div>
+                        <button class="sp-modal-close" onclick={closeCreateModal}>
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        </button>
+                    </div>
+
+                    <div class="sp-modal-body">
+                        <div class="sp-form-grid">
+                            <div class="sp-col-span-2">
+                                <lightning-input
+                                    label="Project Name"
+                                    required
+                                    value={newProject.projectName}
+                                    data-field="projectName"
+                                    onchange={handleFormChange}
+                                    placeholder="e.g., Enterprise CRM Integration">
+                                </lightning-input>
+                            </div>
+                            <div class="sp-col-span-2">
+                                <lightning-textarea
+                                    label="Description"
+                                    value={newProject.description}
+                                    data-field="description"
+                                    onchange={handleFormChange}
+                                    placeholder="Summarize project scope, deliverables, and architecture...">
+                                </lightning-textarea>
+                            </div>
+                            <lightning-combobox
+                                label="Category"
+                                value={newProject.category}
+                                options={categoryOptions}
+                                data-field="category"
+                                onchange={handleFormChange}>
+                            </lightning-combobox>
+                            <lightning-combobox
+                                label="Priority"
+                                value={newProject.priority}
+                                options={createPriorityOptions}
+                                data-field="priority"
+                                onchange={handleFormChange}>
+                            </lightning-combobox>
+                            <lightning-input
+                                type="number"
+                                label="Team Size (1–50)"
+                                min="1"
+                                max="50"
+                                required
+                                value={newProject.teamSize}
+                                data-field="teamSize"
+                                onchange={handleFormChange}>
+                            </lightning-input>
+                            <lightning-input
+                                type="number"
+                                label="Budget"
+                                formatter="currency"
+                                min="0"
+                                value={newProject.budget}
+                                data-field="budget"
+                                onchange={handleFormChange}>
+                            </lightning-input>
+                            <lightning-input
+                                type="date"
+                                label="Start Date"
+                                value={newProject.startDate}
+                                data-field="startDate"
+                                onchange={handleFormChange}>
+                            </lightning-input>
+                            <lightning-input
+                                type="date"
+                                label="Deadline"
+                                value={newProject.deadline}
+                                data-field="deadline"
+                                onchange={handleFormChange}>
+                            </lightning-input>
+                        </div>
+                    </div>
+
+                    <div class="sp-modal-foot">
+                        <button class="sp-btn-outline" onclick={closeCreateModal}>Cancel</button>
+                        <button class="sp-btn-workspace" disabled={isSaving} onclick={handleCreateProject}>
+                            <span>{saveButtonLabel}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- =============================================
+             MODAL 2: UNIFIED PROJECT WORKSPACE
+             (Skills, Matching, FCFS Apps, Team, Tasks)
+        ============================================== -->
+        <template if:true={isWorkspaceOpen}>
+            <div class="sp-backdrop" onclick={closeWorkspace}>
+                <div class="sp-modal sp-modal-xl" onclick={stopProp}>
+                    <div class="sp-modal-head sp-ws-head">
+                        <div>
+                            <div class="sp-ws-title-row">
+                                <h2>{activeProject.name}</h2>
+                                <span class={activeProject.statusClass}>{activeProject.status}</span>
+                            </div>
+                            <p class="sp-ws-sub">
+                                {activeProject.categoryDisplay} • Team Size: {activeProject.teamSizeDisplay} • Deadline: {activeProject.deadlineDisplay}
+                            </p>
+                        </div>
+                        <button class="sp-modal-close" onclick={closeWorkspace}>
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        </button>
+                    </div>
+
+                    <!-- TAB NAV -->
+                    <nav class="sp-tabs">
+                        <button class={tabOverviewClass} data-tab="overview" onclick={switchTab}>Overview</button>
+                        <button class={tabSkillsClass} data-tab="skills" onclick={switchTab}>Required Skills</button>
+                        <button class={tabMatchingClass} data-tab="matching" onclick={switchTab}>Skill Matching</button>
+                        <button class={tabAppsClass} data-tab="apps" onclick={switchTab}>Applications</button>
+                        <button class={tabTeamClass} data-tab="team" onclick={switchTab}>Team</button>
+                        <button class={tabMembersClass} data-tab="members" onclick={switchTab}>Team Members</button>
+                        <button class={tabTasksClass} data-tab="tasks" onclick={switchTab}>Project Tasks</button>
+                    </nav>
+
+                    <div class="sp-modal-body sp-ws-body">
+                        <template if:true={isWsLoading}>
+                            <div class="sp-ws-loading">
+                                <lightning-spinner alternative-text="Loading workspace data" size="medium"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template if:false={isWsLoading}>
+
+                            <!-- TAB 0: OVERVIEW -->
+                            <template if:true={isTabOverview}>
+                                <div class="sp-ov-stats">
+                                    <div class="sp-meta-tile sp-ov-click" data-tab="skills" onclick={switchTab}>
+                                        <span>Required Skills</span>
+                                        <strong>{wsSkillsCount}</strong>
+                                    </div>
+                                    <div class="sp-meta-tile sp-ov-click" data-tab="apps" onclick={switchTab}>
+                                        <span>Applications</span>
+                                        <strong>{wsAppsCount}</strong>
+                                    </div>
+                                    <div class="sp-meta-tile sp-ov-click" data-tab="members" onclick={switchTab}>
+                                        <span>Team Members</span>
+                                        <strong>{wsMembersCount}</strong>
+                                    </div>
+                                    <div class="sp-meta-tile sp-ov-click" data-tab="tasks" onclick={switchTab}>
+                                        <span>Project Tasks</span>
+                                        <strong>{wsTasksCount}</strong>
+                                    </div>
+                                </div>
+                                <div class="sp-ov-card">
+                                    <h3>Project Description</h3>
+                                    <p>{activeProject.descriptionDisplay}</p>
+                                </div>
+                                <div class="sp-meta-grid sp-ov-meta">
+                                    <div class="sp-meta-tile"><span>Category</span><strong>{activeProject.categoryDisplay}</strong></div>
+                                    <div class="sp-meta-tile"><span>Priority</span><strong class={activeProject.priorityTextClass}>{activeProject.priorityDisplay}</strong></div>
+                                    <div class="sp-meta-tile"><span>Team Size Capacity</span><strong>{activeProject.teamSizeDisplay}</strong></div>
+                                    <div class="sp-meta-tile"><span>Start Date</span><strong>{activeProject.startDateDisplay}</strong></div>
+                                    <div class="sp-meta-tile"><span>Deadline</span><strong>{activeProject.deadlineDisplay}</strong></div>
+                                    <div class="sp-meta-tile"><span>Budget</span><strong>{activeProject.budgetDisplay}</strong></div>
+                                    <div class="sp-meta-tile"><span>Timeline</span><strong class={activeProject.timelineClass}>{activeProject.timelineLabel}</strong></div>
+                                    <div class="sp-meta-tile"><span>Assigned Lead ID</span><strong>{activeProject.leadDisplay}</strong></div>
+                                </div>
+                            </template>
+
+                            <!-- TAB 1: REQUIRED SKILLS -->
+                            <template if:true={isTabSkills}>
+                                <template if:true={hasWsSkills}>
+                                    <div class="sp-ws-grid">
+                                        <template for:each={wsSkills} for:item="sk">
+                                            <div class="sp-ws-tile" key={sk.id}>
+                                                <div class="sp-ws-tile-head">
+                                                    <strong>{sk.skillName}</strong>
+                                                    <span class="sp-code-chip">{sk.requiredLevel}</span>
+                                                </div>
+                                                <p class="sp-ws-meta">Min Experience: <strong>{sk.minExpDisplay}</strong> • Weight: <strong>{sk.weightDisplay}</strong></p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template if:false={hasWsSkills}>
+                                    <div class="sp-ws-empty">No required skills defined for this project yet. Open the project record to add Project Skills.</div>
+                                </template>
+                            </template>
+
+                            <!-- TAB 2: SKILL MATCHING -->
+                            <template if:true={isTabMatching}>
+                                <template if:true={hasWsMatches}>
+                                    <div class="sp-table-scroll">
+                                        <table class="sp-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Developer</th>
+                                                    <th>Match Score</th>
+                                                    <th>Skills</th>
+                                                    <th>Availability</th>
+                                                    <th>Eligibility</th>
+                                                    <th class="sp-right">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={wsMatches} for:item="m">
+                                                    <tr key={m.developerId}>
+                                                        <td>
+                                                            <strong>{m.developerName}</strong>
+                                                            <span class="sp-tbl-sub">{m.developerCode} • {m.experienceLevel}</span>
+                                                        </td>
+                                                        <td>
+                                                            <div class="sp-score-bar-wrap">
+                                                                <span class="sp-score-num">{m.matchScore}%</span>
+                                                                <div class="sp-mini-track">
+                                                                    <div class="sp-mini-fill" style={m.barStyle}></div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td>{m.matchedSkills}/{m.requiredSkills}</td>
+                                                        <td><span class={m.availBadgeClass}>{m.availability}</span></td>
+                                                        <td>
+                                                            <span class={m.eligBadgeClass}>{m.eligLabel}</span>
+                                                            <template if:true={m.ineligibilityReason}>
+                                                                <span class="sp-reason-sub">{m.ineligibilityReason}</span>
+                                                            </template>
+                                                        </td>
+                                                        <td class="sp-right">
+                                                            <button
+                                                                class="sp-btn-row-primary"
+                                                                disabled={m.applyDisabled}
+                                                                data-devid={m.developerId}
+                                                                data-score={m.matchScore}
+                                                                onclick={handleApplyFromMatch}>
+                                                                Apply
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+                                <template if:false={hasWsMatches}>
+                                    <div class="sp-ws-empty">No matching data available. Add required skills to compute match scores.</div>
+                                </template>
+                            </template>
+
+                            <!-- TAB 3: FCFS APPLICATIONS -->
+                            <template if:true={isTabApps}>
+                                <template if:true={hasWsApps}>
+                                    <div class="sp-table-scroll">
+                                        <table class="sp-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>App #</th>
+                                                    <th>Developer</th>
+                                                    <th>Score</th>
+                                                    <th>Applied</th>
+                                                    <th>Status / Reason</th>
+                                                    <th class="sp-right">Decision</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={wsApps} for:item="app">
+                                                    <tr key={app.id}>
+                                                        <td><span class="sp-code-chip">{app.applicationName}</span></td>
+                                                        <td>
+                                                            <strong>{app.developerName}</strong>
+                                                            <span class="sp-tbl-sub">{app.developerCode}</span>
+                                                        </td>
+                                                        <td class="sp-num">{app.scoreDisplay}</td>
+                                                        <td class="sp-num">{app.appliedDate}</td>
+                                                        <td>
+                                                            <span class={app.statusClass}>{app.status}</span>
+                                                            <template if:true={app.rejectionReason}>
+                                                                <span class="sp-reason-sub">{app.rejectionReason}</span>
+                                                            </template>
+                                                        </td>
+                                                        <td class="sp-right">
+                                                            <div class="sp-tbl-actions">
+                                                                <button class="sp-btn-row" data-id={app.id} data-status="Accepted" onclick={handleAppDecision}>Accept</button>
+                                                                <button class="sp-btn-row sp-btn-danger-outline" data-id={app.id} data-status="Rejected" onclick={handleAppDecision}>Reject</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+                                <template if:false={hasWsApps}>
+                                    <div class="sp-ws-empty">No applications submitted for this project yet.</div>
+                                </template>
+                            </template>
+
+                            <!-- TAB 4: TEAM -->
+                            <template if:true={isTabTeam}>
+                                <template if:true={hasWsTeam}>
+                                    <div class="sp-team-banner">
+                                        <div>
+                                            <h3>{wsTeam.name}</h3>
+                                            <p>Project: <strong>{wsTeam.projectNameDisplay}</strong> • Lead: <strong>{wsTeam.teamLeadName}</strong> • Formed: {wsTeam.formationDateDisplay}</p>
+                                        </div>
+                                        <span class="sp-team-pill">{wsTeam.activeCount} / {wsTeam.capacityDisplay} Members</span>
+                                    </div>
+                                    <div class="sp-meta-grid sp-ov-meta">
+                                        <div class="sp-meta-tile"><span>Team Name</span><strong>{wsTeam.name}</strong></div>
+                                        <div class="sp-meta-tile"><span>Project Name</span><strong>{wsTeam.projectNameDisplay}</strong></div>
+                                        <div class="sp-meta-tile"><span>Team Status</span><strong>{wsTeam.status}</strong></div>
+                                        <div class="sp-meta-tile"><span>Team Size / Capacity</span><strong>{wsTeam.activeCount} / {wsTeam.capacityDisplay}</strong></div>
+                                        <div class="sp-meta-tile"><span>Team Lead</span><strong>{wsTeam.teamLeadName}</strong></div>
+                                        <div class="sp-meta-tile"><span>Formation Date</span><strong>{wsTeam.formationDateDisplay}</strong></div>
+                                    </div>
+                                    <template if:true={wsTeam.description}>
+                                        <div class="sp-ov-card">
+                                            <h3>Team Description</h3>
+                                            <p>{wsTeam.description}</p>
+                                        </div>
+                                    </template>
+                                    <div class="sp-ws-inline-actions">
+                                        <button class="sp-btn-outline" data-id={wsTeam.id} data-object="Team__c" onclick={handleOpenGenericRecord}>Open Team Record</button>
+                                        <button class="sp-btn-workspace" data-tab="members" onclick={switchTab}>View Team Members ({wsTeam.members.length})</button>
+                                    </div>
+                                </template>
+                                <template if:false={hasWsTeam}>
+                                    <div class="sp-ws-empty">No team created for this project yet. Teams are created automatically when the first application is accepted.</div>
+                                </template>
+                            </template>
+
+                            <!-- TAB 5: TEAM MEMBERS -->
+                            <template if:true={isTabMembers}>
+                                <template if:true={hasWsTeamMembers}>
+                                    <div class="sp-table-scroll">
+                                        <table class="sp-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Developer Name</th>
+                                                    <th>Dev ID</th>
+                                                    <th>Email</th>
+                                                    <th>Team</th>
+                                                    <th>Project</th>
+                                                    <th>Role</th>
+                                                    <th>Score</th>
+                                                    <th>Joined</th>
+                                                    <th>Status</th>
+                                                    <th class="sp-right">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={wsTeam.members} for:item="mem">
+                                                    <tr key={mem.id}>
+                                                        <td><strong>{mem.developerName}</strong></td>
+                                                        <td><span class="sp-code-chip">{mem.developerCode}</span></td>
+                                                        <td>{mem.developerEmailDisplay}</td>
+                                                        <td>{mem.teamNameDisplay}</td>
+                                                        <td>{mem.projectNameDisplay}</td>
+                                                        <td>{mem.role}</td>
+                                                        <td class="sp-num">{mem.scoreDisplay}</td>
+                                                        <td class="sp-num">{mem.joinDateDisplay}</td>
+                                                        <td><span class={mem.statusClass}>{mem.status}</span></td>
+                                                        <td class="sp-right">
+                                                            <template if:true={mem.canRemove}>
+                                                                <button class="sp-btn-row sp-btn-danger-outline" data-id={mem.id} onclick={handleRemoveMember}>Remove</button>
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+                                <template if:false={hasWsTeamMembers}>
+                                    <div class="sp-ws-empty">No team members assigned to this project yet.</div>
+                                </template>
+                            </template>
+
+                            <!-- TAB 6: PROJECT TASKS -->
+                            <template if:true={isTabTasks}>
+                                <div class="sp-ws-section-bar">
+                                    <span>Showing tasks for <strong>{activeProject.name}</strong></span>
+                                    <button class="sp-btn-workspace" onclick={openWsCreateTask}>+ Create Task</button>
+                                </div>
+                                <template if:true={hasWsTasks}>
+                                    <div class="sp-table-scroll">
+                                        <table class="sp-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Task</th>
+                                                    <th>Assigned Developer</th>
+                                                    <th>Priority</th>
+                                                    <th>Start</th>
+                                                    <th>Due Date</th>
+                                                    <th>Progress</th>
+                                                    <th>Status</th>
+                                                    <th class="sp-right">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={wsTasks} for:item="task">
+                                                    <tr key={task.id}>
+                                                        <td><strong>{task.name}</strong></td>
+                                                        <td>
+                                                            <span>{task.developerName}</span>
+                                                            <span class="sp-tbl-sub">{task.developerCode}</span>
+                                                        </td>
+                                                        <td><span class={task.priorityClass}>{task.priority}</span></td>
+                                                        <td class="sp-num">{task.startDateDisplay}</td>
+                                                        <td class="sp-num">{task.dueDateDisplay}</td>
+                                                        <td>
+                                                            <div class="sp-score-bar-wrap">
+                                                                <span class="sp-score-num">{task.completionDisplay}%</span>
+                                                                <div class="sp-mini-track">
+                                                                    <div class="sp-mini-fill" style={task.barStyle}></div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td><span class={task.statusClass}>{task.status}</span></td>
+                                                        <td class="sp-right">
+                                                            <div class="sp-tbl-actions">
+                                                                <template if:true={task.canComplete}>
+                                                                    <button class="sp-btn-row-primary" data-id={task.id} onclick={handleCompleteTask}>Complete</button>
+                                                                </template>
+                                                                <button class="sp-btn-row" data-id={task.id} onclick={openWsEditTask}>Edit</button>
+                                                                <button class="sp-btn-row sp-btn-danger-outline" data-id={task.id} data-name={task.name} onclick={askWsDeleteTask}>Delete</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+                                <template if:false={hasWsTasks}>
+                                    <div class="sp-ws-empty">No tasks created for this project yet. Click "+ Create Task" above to add one.</div>
+                                </template>
+                            </template>
+
+                        </template>
+                    </div>
+
+                    <div class="sp-modal-foot">
+                        <button class="sp-btn-outline" data-id={activeProject.id} onclick={handleView}>Open Record Page</button>
+                        <button class="sp-btn-workspace" onclick={closeWorkspace}>Done</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- MODAL 3: CREATE / EDIT TASK IN WORKSPACE -->
+        <template if:true={isWsTaskModalOpen}>
+            <div class="sp-backdrop sp-backdrop-top" onclick={closeWsTaskModal}>
+                <div class="sp-modal sp-modal-md" onclick={stopProp}>
+                    <div class="sp-modal-head">
+                        <div>
+                            <span class="sp-eyebrow-dark">{wsTaskEyebrow}</span>
+                            <h2>{wsTaskTitle}</h2>
+                        </div>
+                        <button class="sp-modal-close" onclick={closeWsTaskModal}>
+                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="sp-modal-body">
+                        <div class="sp-form-grid">
+                            <div class="sp-col-span-2">
+                                <lightning-input
+                                    label="Task Name"
+                                    required
+                                    value={wsTaskForm.taskName}
+                                    data-field="taskName"
+                                    onchange={handleWsTaskChange}
+                                    placeholder="e.g., Build REST API integration">
+                                </lightning-input>
+                            </div>
+                            <lightning-combobox
+                                label="Assigned Developer"
+                                required
+                                value={wsTaskForm.developerId}
+                                options={developerOptions}
+                                data-field="developerId"
+                                onchange={handleWsTaskChange}>
+                            </lightning-combobox>
+                            <lightning-combobox
+                                label="Priority"
+                                value={wsTaskForm.priority}
+                                options={createPriorityOptions}
+                                data-field="priority"
+                                onchange={handleWsTaskChange}>
+                            </lightning-combobox>
+                            <template if:true={isWsTaskEdit}>
+                                <lightning-combobox
+                                    label="Status"
+                                    value={wsTaskForm.status}
+                                    options={taskStatusOptions}
+                                    data-field="status"
+                                    onchange={handleWsTaskChange}>
+                                </lightning-combobox>
+                                <lightning-input
+                                    type="number"
+                                    label="Completion (%)"
+                                    min="0"
+                                    max="100"
+                                    value={wsTaskForm.completion}
+                                    data-field="completion"
+                                    onchange={handleWsTaskChange}>
+                                </lightning-input>
+                            </template>
+                            <lightning-input
+                                type="date"
+                                label="Start Date"
+                                value={wsTaskForm.startDate}
+                                data-field="startDate"
+                                onchange={handleWsTaskChange}>
+                            </lightning-input>
+                            <lightning-input
+                                type="date"
+                                label="Due Date"
+                                value={wsTaskForm.dueDate}
+                                data-field="dueDate"
+                                onchange={handleWsTaskChange}>
+                            </lightning-input>
+                        </div>
+                    </div>
+                    <div class="sp-modal-foot">
+                        <button class="sp-btn-outline" onclick={closeWsTaskModal}>Cancel</button>
+                        <button class="sp-btn-workspace" disabled={isSaving} onclick={saveWsTask}>{wsTaskSaveLabel}</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- MODAL 4: DELETE TASK CONFIRM -->
+        <template if:true={isWsDeleteOpen}>
+            <div class="sp-backdrop sp-backdrop-top" onclick={cancelWsDelete}>
+                <div class="sp-modal sp-modal-sm" onclick={stopProp}>
+                    <div class="sp-modal-body">
+                        <h3 class="sp-del-head">Delete Project Task?</h3>
+                        <p class="sp-del-text">Delete <strong>{pendingDeleteTaskName}</strong> permanently from Salesforce?</p>
+                    </div>
+                    <div class="sp-modal-foot">
+                        <button class="sp-btn-outline" onclick={cancelWsDelete}>Cancel</button>
+                        <button class="sp-btn-danger-solid" onclick={confirmWsDelete}>Yes, Delete</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Weekend_Date_Only</fullName>
+    <active>true</active>
+    <description>Validates that the custom date field contains a Saturday or Sunday.</description>
+    <errorConditionFormula>NOT(
+    OR(
+        WEEKDAY(Custom_Date__c) = 1,
+        WEEKDAY(Custom_Date__c) = 7
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Custom_Date__c</errorDisplayField>
+    <errorMessage>Date must be a Saturday or Sunday.</errorMessage>
+</ValidationRule>

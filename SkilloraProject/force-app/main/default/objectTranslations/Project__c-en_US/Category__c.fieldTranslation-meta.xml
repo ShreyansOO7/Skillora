@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Category --></label>
+    <name>Category__c</name>
+    <picklistValues>
+        <masterLabel>AI/ML</masterLabel>
+        <translation><!-- AI/ML --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cloud</masterLabel>
+        <translation><!-- Cloud --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cyber Security</masterLabel>
+        <translation><!-- Cyber Security --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Data Science</masterLabel>
+        <translation><!-- Data Science --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mobile Development</masterLabel>
+        <translation><!-- Mobile Development --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other</masterLabel>
+        <translation><!-- Other --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Salesforce</masterLabel>
+        <translation><!-- Salesforce --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Web Development</masterLabel>
+        <translation><!-- Web Development --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,12 @@
+Hello {{DEVELOPER_NAME}},
+
+Thank you for your interest in {{PROJECT_NAME}} on Skillora.
+
+Unfortunately, we are unable to accept your application ({{APPLICATION_NAME}}) at this time.
+
+Reason: {{REJECTION_REASON}}
+
+Please keep your profile and skills up to date, and watch for upcoming project opportunities matching your expertise.
+
+Best regards,
+Skillora Platform Team

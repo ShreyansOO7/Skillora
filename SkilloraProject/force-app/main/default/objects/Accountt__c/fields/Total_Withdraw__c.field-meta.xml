@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Withdraw__c</fullName>
+    <label>Total Withdraw</label>
+    <summarizedField>Transaction__c.Transaction_Amount__c</summarizedField>
+    <summaryFilterItems>
+        <field>Transaction__c.Transaction_Type__c</field>
+        <operation>equals</operation>
+        <value>Withdraw</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Transaction__c.Accountt__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

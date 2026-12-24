@@ -1,0 +1,387 @@
+<template>
+    <div class="dp-shell">
+        <template if:true={showAdminSwitcher}>
+            <div class="dp-preview-bar">
+                <div class="dp-preview-label">
+                    <lightning-icon icon-name="utility:preview" size="xx-small"></lightning-icon>
+                    <span>Admin Preview Mode — Viewing Developer Portal as:</span>
+                </div>
+                <lightning-combobox
+                    variant="label-hidden"
+                    value={selectedDeveloperId}
+                    options={devOptions}
+                    onchange={handleDevSwitch}
+                    class="dp-dev-select">
+                </lightning-combobox>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="dp-card dp-loading">
+                <lightning-spinner alternative-text="Loading Developer Portal" size="small"></lightning-spinner>
+                <span>Loading Developer Portal...</span>
+            </div>
+        </template>
+
+        <template if:true={errorMessage}>
+            <div class="dp-error">{errorMessage}</div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={hasProfile}>
+                <!-- Hero Header with SVG Profile Completion Ring -->
+                <section class="dp-hero">
+                    <div class="dp-hero-left">
+                        <div class="dp-avatar">{portal.profile.initials}</div>
+                        <div>
+                            <div class="dp-code-row">
+                                <span class="dp-code-pill">{portal.profile.developerCodeDisplay}</span>
+                                <span class={portal.profile.statusClass}>{portal.profile.profileStatus}</span>
+                                <span class={portal.profile.availClass}>{portal.profile.availability}</span>
+                            </div>
+                            <h1>{portal.profile.name}</h1>
+                            <p class="dp-hero-sub">{portal.profile.expDisplay} • {portal.profile.yearsDisplay} • Rating {portal.profile.ratingDisplay} ★</p>
+                            <div class="dp-hero-btns">
+                                <button class="dp-btn-primary" onclick={openEditProfile}>Edit Profile</button>
+                                <button class="dp-btn-glass" onclick={openAddSkill}>+ Add Skill</button>
+                                <button class="dp-btn-glass" onclick={handleRefresh}>Refresh</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dp-ring-box">
+                        <svg width="88" height="88" viewBox="0 0 88 88" class="dp-ring-svg">
+                            <circle cx="44" cy="44" r="36" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none"></circle>
+                            <circle
+                                cx="44" cy="44" r="36"
+                                stroke="#34d399" stroke-width="8" fill="none"
+                                stroke-linecap="round"
+                                stroke-dasharray={portal.ringDashArray}
+                                stroke-dashoffset={portal.ringDashOffset}
+                                transform="rotate(-90 44 44)">
+                            </circle>
+                        </svg>
+                        <div class="dp-ring-center">
+                            <strong>{portal.profileCompletionPercent}%</strong>
+                            <span>Profile</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Standalone Tab Strip (hidden when inside unified sidebar shell) -->
+                <template if:true={showInternalTabs}>
+                    <nav class="dp-tabs">
+                        <button class={tabDashboardClass} data-section="dashboard" onclick={handleTabClick}>My Dashboard</button>
+                        <button class={tabProfileClass} data-section="profile" onclick={handleTabClick}>My Profile</button>
+                        <button class={tabSkillsClass} data-section="skills" onclick={handleTabClick}>My Skills ({skillCount})</button>
+                        <button class={tabProjectsClass} data-section="projects" onclick={handleTabClick}>Available Projects ({matchCount})</button>
+                        <button class={tabApplicationsClass} data-section="applications" onclick={handleTabClick}>My Applications ({appCount})</button>
+                        <button class={tabTeamsClass} data-section="teams" onclick={handleTabClick}>My Teams ({ongoingCount})</button>
+                        <button class={tabTasksClass} data-section="tasks" onclick={handleTabClick}>My Tasks ({taskCount})</button>
+                        <button class={tabNotificationsClass} data-section="notifications" onclick={handleTabClick}>Notifications ({notifCount})</button>
+                    </nav>
+                </template>
+
+                <!-- MY DASHBOARD -->
+                <template if:true={isSecDashboard}>
+                    <div class="dp-kpi-grid">
+                        <div class="dp-kpi dp-b-indigo"><span>Skills Recorded</span><strong>{skillCount}</strong></div>
+                        <div class="dp-kpi dp-b-emerald"><span>Matching Projects</span><strong>{matchCount}</strong></div>
+                        <div class="dp-kpi dp-b-amber"><span>Applications</span><strong>{appCount}</strong></div>
+                        <div class="dp-kpi dp-b-blue"><span>Ongoing Projects</span><strong>{ongoingCount}</strong></div>
+                        <div class="dp-kpi dp-b-violet"><span>Completed Projects</span><strong>{completedCount}</strong></div>
+                        <div class="dp-kpi dp-b-teal"><span>Avg Task Progress</span><strong>{portal.avgTaskCompletion}%</strong></div>
+                    </div>
+
+                    <div class="dp-two-col">
+                        <section class="dp-card">
+                            <div class="dp-card-head">
+                                <h2>Profile Completion Checklist</h2>
+                                <span class="dp-pct-chip">{portal.profileCompletionPercent}% Complete</span>
+                            </div>
+                            <div class="dp-checklist">
+                                <template for:each={portal.profileChecklist} for:item="c">
+                                    <div key={c.label} class="dp-check-row">
+                                        <span class="dp-check-icon">
+                                            <template if:true={c.completed}>✓</template>
+                                            <template if:false={c.completed}>○</template>
+                                        </span>
+                                        <span>{c.label}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </section>
+
+                        <section class="dp-card">
+                            <div class="dp-card-head">
+                                <h2>Top Skill Matches</h2>
+                                <button class="dp-link-btn" data-section="projects" onclick={handleTabClick}>View All →</button>
+                            </div>
+                            <template for:each={portal.matchingProjects} for:item="p">
+                                <div key={p.projectId} class="dp-mini-row">
+                                    <div>
+                                        <strong>{p.projectName}</strong>
+                                        <span class="dp-sub">{p.matchedSkillNames}</span>
+                                    </div>
+                                    <span class="dp-score-chip">{p.scoreDisplay}</span>
+                                </div>
+                            </template>
+                        </section>
+                    </div>
+                </template>
+
+                <!-- MY PROFILE -->
+                <template if:true={isSecProfile}>
+                    <section class="dp-card">
+                        <div class="dp-card-head">
+                            <h2>Developer Profile</h2>
+                            <button class="dp-btn-primary" onclick={openEditProfile}>Edit Profile</button>
+                        </div>
+                        <div class="dp-info-grid">
+                            <div class="dp-field"><span>Developer ID</span><strong>{portal.profile.developerCodeDisplay}</strong></div>
+                            <div class="dp-field"><span>Email</span><strong>{portal.profile.email}</strong></div>
+                            <div class="dp-field"><span>Phone</span><strong>{portal.profile.phoneDisplay}</strong></div>
+                            <div class="dp-field"><span>Experience Level</span><strong>{portal.profile.expDisplay}</strong></div>
+                            <div class="dp-field"><span>Years of Experience</span><strong>{portal.profile.yearsDisplay}</strong></div>
+                            <div class="dp-field"><span>Availability</span><span class={portal.profile.availClass}>{portal.profile.availability}</span></div>
+                            <div class="dp-field dp-span-2"><span>Bio</span><p class="dp-bio">{portal.profile.bioDisplay}</p></div>
+                            <div class="dp-field"><span>GitHub</span><strong>{portal.profile.githubUrl}</strong></div>
+                            <div class="dp-field"><span>LinkedIn</span><strong>{portal.profile.linkedinUrl}</strong></div>
+                        </div>
+                    </section>
+                </template>
+
+                <!-- MY SKILLS -->
+                <template if:true={isSecSkills}>
+                    <section class="dp-card">
+                        <div class="dp-card-head">
+                            <h2>My Technical Skills</h2>
+                            <button class="dp-btn-primary" onclick={openAddSkill}>+ Add Skill</button>
+                        </div>
+                        <div class="dp-skill-badges">
+                            <template for:each={portal.skills} for:item="sk">
+                                <div key={sk.id} class="dp-skill-card">
+                                    <div>
+                                        <strong>{sk.skillName}</strong>
+                                        <span class="dp-sub">{sk.category} • {sk.yearsDisplay}</span>
+                                    </div>
+                                    <div class="dp-skill-actions">
+                                        <span class={sk.levelClass}>{sk.experienceLevel}</span>
+                                        <template if:true={sk.certified}>
+                                            <span class="dp-cert">★</span>
+                                        </template>
+                                        <button class="dp-btn-xs-del" data-id={sk.id} onclick={handleRemoveSkill}>×</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+                </template>
+
+                <!-- AVAILABLE PROJECTS -->
+                <template if:true={isSecProjects}>
+                    <section class="dp-card">
+                        <div class="dp-card-head"><h2>Available Projects Matching Your Skills</h2></div>
+                        <div class="dp-proj-grid">
+                            <template for:each={portal.matchingProjects} for:item="p">
+                                <article key={p.projectId} class="dp-proj-card">
+                                    <div class="dp-proj-top">
+                                        <span class={p.priorityClass}>{p.priority}</span>
+                                        <span class="dp-score-chip">{p.scoreDisplay} Match</span>
+                                    </div>
+                                    <h3>{p.projectName}</h3>
+                                    <p class="dp-proj-desc">{p.description}</p>
+                                    <div class="dp-bar-track"><div class="dp-bar-fill" style={p.barStyle}></div></div>
+                                    <div class="dp-proj-meta">
+                                        <span>Deadline: {p.deadlineDisplay}</span>
+                                        <span>Skills: {p.matchedSkills}/{p.requiredSkills}</span>
+                                    </div>
+                                    <template if:true={p.ineligibilityReason}>
+                                        <p class="dp-reason">{p.ineligibilityReason}</p>
+                                    </template>
+                                    <button
+                                        class="dp-btn-primary dp-full"
+                                        disabled={p.applyDisabled}
+                                        data-projectid={p.projectId}
+                                        data-score={p.matchScore}
+                                        onclick={handleApply}>
+                                        {p.applyLabel}
+                                    </button>
+                                </article>
+                            </template>
+                        </div>
+                    </section>
+                </template>
+
+                <!-- MY APPLICATIONS -->
+                <template if:true={isSecApplications}>
+                    <section class="dp-card">
+                        <div class="dp-card-head"><h2>Application History (FCFS)</h2></div>
+                        <div class="dp-scroll">
+                            <table class="dp-table">
+                                <thead>
+                                    <tr><th>Application</th><th>Project</th><th>Applied</th><th>Match</th><th>Status</th><th>Reason / Note</th></tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={portal.applications} for:item="a">
+                                        <tr key={a.id}>
+                                            <td><strong>{a.name}</strong></td>
+                                            <td>{a.projectName}</td>
+                                            <td>{a.dateDisplay}</td>
+                                            <td><span class="dp-score-chip">{a.scoreDisplay}</span></td>
+                                            <td><span class={a.statusClass}>{a.status}</span></td>
+                                            <td class="dp-muted">{a.rejectionReason}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </template>
+
+                <!-- MY TEAMS & PROJECTS -->
+                <template if:true={isSecTeams}>
+                    <div class="dp-two-col">
+                        <section class="dp-card">
+                            <div class="dp-card-head"><h2>Ongoing Projects ({ongoingCount})</h2></div>
+                            <template for:each={portal.ongoingProjects} for:item="p">
+                                <div key={p.projectId} class="dp-mini-row">
+                                    <div>
+                                        <strong>{p.projectName}</strong>
+                                        <span class="dp-sub">Team: {p.teamName} • Role: {p.role} • Due {p.deadlineDisplay}</span>
+                                    </div>
+                                    <span class={p.statusClass}>{p.status}</span>
+                                </div>
+                            </template>
+                        </section>
+                        <section class="dp-card">
+                            <div class="dp-card-head"><h2>Completed Projects ({completedCount})</h2></div>
+                            <template for:each={portal.completedProjects} for:item="p">
+                                <div key={p.projectId} class="dp-mini-row">
+                                    <div>
+                                        <strong>{p.projectName}</strong>
+                                        <span class="dp-sub">Team: {p.teamName} • Role: {p.role}</span>
+                                    </div>
+                                    <span class={p.statusClass}>{p.status}</span>
+                                </div>
+                            </template>
+                        </section>
+                    </div>
+                </template>
+
+                <!-- MY TASKS -->
+                <template if:true={isSecTasks}>
+                    <section class="dp-card">
+                        <div class="dp-card-head"><h2>Assigned Project Tasks</h2></div>
+                        <div class="dp-scroll">
+                            <table class="dp-table">
+                                <thead>
+                                    <tr><th>Task</th><th>Project</th><th>Due Date</th><th>Priority</th><th>Progress</th><th>Status</th><th>Update</th></tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={portal.tasks} for:item="t">
+                                        <tr key={t.id}>
+                                            <td><strong>{t.name}</strong></td>
+                                            <td>{t.projectName}</td>
+                                            <td>{t.dueDisplay}</td>
+                                            <td><span class={t.priorityClass}>{t.priority}</span></td>
+                                            <td class="dp-prog-cell">
+                                                <div class="dp-bar-track"><div class="dp-bar-fill" style={t.barStyle}></div></div>
+                                                <span class="dp-sub">{t.completionDisplay}%</span>
+                                            </td>
+                                            <td><span class={t.statusClass}>{t.status}</span></td>
+                                            <td class="dp-nowrap">
+                                                <template if:true={t.canComplete}>
+                                                    <button class="dp-btn-xs" data-id={t.id} onclick={handleTaskHalf}>50%</button>
+                                                    <button class="dp-btn-xs dp-btn-ok" data-id={t.id} onclick={handleTaskComplete}>Complete</button>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </template>
+
+                <!-- NOTIFICATIONS -->
+                <template if:true={isSecNotifications}>
+                    <section class="dp-card">
+                        <div class="dp-card-head"><h2>My Notifications &amp; Email Updates</h2></div>
+                        <template for:each={portal.notifications} for:item="n">
+                            <div key={n.id} class="dp-notif-row">
+                                <div>
+                                    <span class="dp-cat-pill">{n.emailType}</span>
+                                    <strong> {n.subject}</strong>
+                                    <span class="dp-sub">{n.name} • {n.timeDisplay}</span>
+                                </div>
+                                <span class={n.statusClass}>{n.status}</span>
+                            </div>
+                        </template>
+                    </section>
+                </template>
+
+                <!-- Edit Profile Modal -->
+                <template if:true={isEditProfileOpen}>
+                    <div class="dp-backdrop" onclick={closeEditProfile}>
+                        <div class="dp-modal" onclick={stopProp}>
+                            <header class="dp-modal-head">
+                                <h2>Edit Developer Profile</h2>
+                                <button class="dp-close" onclick={closeEditProfile}>×</button>
+                            </header>
+                            <div class="dp-modal-body">
+                                <div class="dp-two-col-form">
+                                    <lightning-input label="Phone" value={profileForm.phone} data-field="phone" onchange={handleProfileChange}></lightning-input>
+                                    <lightning-combobox label="Availability" value={profileForm.availability} options={availabilityOptions} data-field="availability" onchange={handleProfileChange}></lightning-combobox>
+                                </div>
+                                <div class="dp-two-col-form">
+                                    <lightning-combobox label="Experience Level" value={profileForm.experienceLevel} options={levelOptions} data-field="experienceLevel" onchange={handleProfileChange}></lightning-combobox>
+                                    <lightning-input type="number" label="Years of Experience" min="0" value={profileForm.yearsOfExperience} data-field="yearsOfExperience" onchange={handleProfileChange}></lightning-input>
+                                </div>
+                                <lightning-textarea label="Professional Bio" value={profileForm.bio} data-field="bio" onchange={handleProfileChange}></lightning-textarea>
+                                <lightning-input label="GitHub URL" value={profileForm.githubUrl} data-field="githubUrl" onchange={handleProfileChange}></lightning-input>
+                                <lightning-input label="LinkedIn URL" value={profileForm.linkedinUrl} data-field="linkedinUrl" onchange={handleProfileChange}></lightning-input>
+                                <lightning-input label="Portfolio URL" value={profileForm.portfolioUrl} data-field="portfolioUrl" onchange={handleProfileChange}></lightning-input>
+                            </div>
+                            <footer class="dp-modal-foot">
+                                <button class="dp-btn-ghost" onclick={closeEditProfile}>Cancel</button>
+                                <button class="dp-btn-primary" disabled={isSaving} onclick={saveProfile}>Save Profile</button>
+                            </footer>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Add Skill Modal -->
+                <template if:true={isAddSkillOpen}>
+                    <div class="dp-backdrop" onclick={closeAddSkill}>
+                        <div class="dp-modal dp-modal-sm" onclick={stopProp}>
+                            <header class="dp-modal-head">
+                                <h2>Add Skill to Profile</h2>
+                                <button class="dp-close" onclick={closeAddSkill}>×</button>
+                            </header>
+                            <div class="dp-modal-body">
+                                <lightning-combobox label="Select Skill" required value={skillForm.skillId} options={skillOptions} data-field="skillId" onchange={handleSkillFormChange}></lightning-combobox>
+                                <div class="dp-two-col-form">
+                                    <lightning-combobox label="Proficiency" value={skillForm.experienceLevel} options={levelOptions} data-field="experienceLevel" onchange={handleSkillFormChange}></lightning-combobox>
+                                    <lightning-input type="number" label="Years" min="0" value={skillForm.yearsOfExperience} data-field="yearsOfExperience" onchange={handleSkillFormChange}></lightning-input>
+                                </div>
+                                <lightning-input type="checkbox" label="Certified in this skill" checked={skillForm.certified} data-field="certified" onchange={handleSkillFormChange}></lightning-input>
+                            </div>
+                            <footer class="dp-modal-foot">
+                                <button class="dp-btn-ghost" onclick={closeAddSkill}>Cancel</button>
+                                <button class="dp-btn-primary" disabled={isSaving} onclick={saveNewSkill}>Add Skill</button>
+                            </footer>
+                        </div>
+                    </div>
+                </template>
+            </template>
+
+            <template if:false={hasProfile}>
+                <div class="dp-card dp-empty">
+                    <h2>No Developer Profile Linked</h2>
+                    <p>No Skillora Developer record matches your email address. Contact your Skillora Admin to create your developer profile.</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

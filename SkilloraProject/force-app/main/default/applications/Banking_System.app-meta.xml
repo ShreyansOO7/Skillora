@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0070D2</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Banking System</label>
+    <navType>Standard</navType>
+    <tabs>Bank__c</tabs>
+    <tabs>Branch__c</tabs>
+    <tabs>Accountt__c</tabs>
+    <tabs>Transaction__c</tabs>
+    <tabs>Loan__c</tabs>
+    <tabs>Loan_Detail__c</tabs>
+    <tabs>Insurance__c</tabs>
+    <tabs>Skill__c</tabs>
+    <tabs>Developer__c</tabs>
+    <tabs>Developer_Skill__c</tabs>
+    <tabs>Project__c</tabs>
+    <tabs>Project_Skill__c</tabs>
+    <tabs>Application__c</tabs>
+    <tabs>Team__c</tabs>
+    <tabs>Team_Member__c</tabs>
+    <tabs>Project_Task__c</tabs>
+    <tabs>Suggestion__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>Banking_System_UtilityBar</utilityBar>
+</CustomApplication>

@@ -1,0 +1,17 @@
+Hello {{DEVELOPER_NAME}},
+
+You have been officially allocated to a project team on Skillora!
+
+Team Allocation Details:
+- Project Name: {{PROJECT_NAME}}
+- Team Name: {{TEAM_NAME}}
+- Team Lead: {{TEAM_LEAD_NAME}}
+- Your Role: {{MEMBER_ROLE}}
+- Joined Date: {{JOINED_DATE}}
+- Project Deadline: {{PROJECT_DEADLINE}}
+- Developer ID: {{DEVELOPER_ID}}
+
+Please log in to Skillora to review your team roster and assigned project tasks.
+
+Best regards,
+Skillora Platform Team

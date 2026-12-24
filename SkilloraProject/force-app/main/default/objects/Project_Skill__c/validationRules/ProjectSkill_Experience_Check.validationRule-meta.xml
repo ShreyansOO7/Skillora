@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ProjectSkill_Experience_Check</fullName>
+    <active>true</active>
+    <description>Prevents a negative minimum experience requirement for a project skill.</description>
+    <errorConditionFormula>Minimum_Experience__c &lt; 0</errorConditionFormula>
+    <errorDisplayField>Minimum_Experience__c</errorDisplayField>
+    <errorMessage>Minimum Experience cannot be negative.</errorMessage>
+</ValidationRule>

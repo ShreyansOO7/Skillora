@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Accountt</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Accountts</value>
+    </caseValues>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Minimum balance for Current Account must be ₹10000. --></errorMessage>
+        <name>Current_Min_Balance</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Minimum balance for Minor Saving Account must be ₹2500. --></errorMessage>
+        <name>Minor_Saving_Min_Balance</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Minimum balance for Saving Account is 5000. --></errorMessage>
+        <name>Saving_Min_Balance</name>
+    </validationRules>
+</CustomObjectTranslation>

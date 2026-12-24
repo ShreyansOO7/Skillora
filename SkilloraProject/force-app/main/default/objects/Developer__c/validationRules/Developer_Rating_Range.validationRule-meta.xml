@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Developer_Rating_Range</fullName>
+    <active>true</active>
+    <description>Ensures that the developer rating remains between 0 and 5.</description>
+    <errorConditionFormula>OR(
+    Rating__c &lt; 0,
+    Rating__c &gt; 5
+)</errorConditionFormula>
+    <errorDisplayField>Rating__c</errorDisplayField>
+    <errorMessage>Rating must be between 0 and 5.</errorMessage>
+</ValidationRule>

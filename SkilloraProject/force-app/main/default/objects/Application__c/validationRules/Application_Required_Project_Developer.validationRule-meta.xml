@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Application_Required_Project_Developer</fullName>
+    <active>true</active>
+    <description>Ensures every project application references both a Project and a Developer.</description>
+    <errorConditionFormula>OR(
+    ISBLANK(Project__c),
+    ISBLANK(Developer__c)
+)</errorConditionFormula>
+    <errorMessage>Both Project and Developer are required to submit an application.</errorMessage>
+</ValidationRule>

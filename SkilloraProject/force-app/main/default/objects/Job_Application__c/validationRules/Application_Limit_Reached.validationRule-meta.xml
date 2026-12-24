@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Application_Limit_Reached</fullName>
+    <active>true</active>
+    <errorConditionFormula>Position__r.No_of_Applications__c &gt;= Position__r.Application_Limit__c</errorConditionFormula>
+    <errorDisplayField>Position__c</errorDisplayField>
+    <errorMessage>Maximum applications limit reached. No further applications are allowed for this position.</errorMessage>
+</ValidationRule>

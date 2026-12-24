@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Share_Application_With_PM</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>Allows Skillora Project Managers (and Directors via Role Hierarchy) to review and manage project applications.</description>
+        <label>Share Application With PM</label>
+        <sharedTo>
+            <role>Skillora_Project_Manager</role>
+        </sharedTo>
+        <sharedFrom>
+            <allInternalUsers></allInternalUsers>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>

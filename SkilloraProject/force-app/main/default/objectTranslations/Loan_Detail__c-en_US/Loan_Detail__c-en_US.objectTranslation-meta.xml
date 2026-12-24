@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Loan Detail</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Loan Details</value>
+    </caseValues>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Paid Installments cannot exceed total installments. --></errorMessage>
+        <name>Installment_Check</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Loan Amount must be greater than 0. --></errorMessage>
+        <name>Loan_Amount_Check</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Paid Amount cannot be greater than Loan Amount. --></errorMessage>
+        <name>Paid_Amount_Check</name>
+    </validationRules>
+</CustomObjectTranslation>

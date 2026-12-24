@@ -1,0 +1,42 @@
+# ================================
+# Skillora Salesforce - .gitignore
+# ================================
+
+# Local environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Salesforce CLI cache & auth state
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+# Local metadata backups (keep local, do not clutter repo)
+Skillora_Backup_*/
+
+# Node / LWC / Tooling caches
+node_modules/
+coverage/
+**/lwc/jsconfig.json
+.pmdCache
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python caches
+**/__pycache__/
+**/.venv/
+**/venv/
+*.pyc
+
+# Logs & OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/

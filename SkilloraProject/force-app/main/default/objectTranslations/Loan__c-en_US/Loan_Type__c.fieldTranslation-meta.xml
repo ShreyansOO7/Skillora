@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Loan Type --></label>
+    <name>Loan_Type__c</name>
+    <picklistValues>
+        <masterLabel>Business Loan</masterLabel>
+        <translation><!-- Business Loan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Car Loan</masterLabel>
+        <translation><!-- Car Loan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Education Loan</masterLabel>
+        <translation><!-- Education Loan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Home Loan</masterLabel>
+        <translation><!-- Home Loan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Personal Loan</masterLabel>
+        <translation><!-- Personal Loan --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

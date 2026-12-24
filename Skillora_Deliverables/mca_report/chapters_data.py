@@ -1,0 +1,387 @@
+# -*- coding: utf-8 -*-
+"""
+Complete verified technical content for the Skillora MCA Project Report (2026-27).
+All metadata counts, test runs, deployment IDs, and coverage figures match live NewOrg.
+"""
+
+PROJECT_TITLE = "SKILLORA: INTELLIGENT DEVELOPER PROJECT MANAGEMENT AND TEAM ALLOCATION SYSTEM"
+PROJECT_TITLE_CASE = "Skillora: Intelligent Developer Project Management and Team Allocation System"
+DEGREE = "MASTER OF COMPUTER APPLICATIONS"
+SPECIALIZATION = "Computer Applications"
+INSTITUTE = "KIET Deemed to be University, Ghaziabad"
+DEPARTMENT = "Department of Computer Applications"
+FACULTY = "Faculty of Computer Applications"
+SESSION = "2026–2027"
+SUBMISSION_MONTH = "December, 2026"
+
+STUDENTS = [
+    ("Shreyans Sharma", "202510116100208"),
+    ("Shubham Awasthi", "202510116100210"),
+    ("Shashank Chaturvedi", "202510116100200"),
+]
+
+SUPERVISORS = [
+    ("Ms. Riya Rai", "Assistant Professor"),
+    ("Ms. Monika Varshney", "Assistant Professor"),
+]
+
+ABBREVIATIONS = [
+    ("ACID", "Atomicity, Consistency, Isolation, Durability"),
+    ("API", "Application Programming Interface"),
+    ("CLI", "Command Line Interface"),
+    ("CRM", "Customer Relationship Management"),
+    ("CRUD", "Create, Read, Update, Delete"),
+    ("CSS", "Cascading Style Sheets"),
+    ("DFD", "Data Flow Diagram"),
+    ("DML", "Data Manipulation Language"),
+    ("ERD", "Entity Relationship Diagram"),
+    ("ES6+", "ECMAScript 2015 and newer"),
+    ("FCFS", "First-Come, First-Served"),
+    ("FLS", "Field-Level Security"),
+    ("HTML", "HyperText Markup Language"),
+    ("ID", "Identifier"),
+    ("IST", "Indian Standard Time (UTC+05:30)"),
+    ("JS", "JavaScript"),
+    ("KPI", "Key Performance Indicator"),
+    ("LWC", "Lightning Web Components"),
+    ("MCA", "Master of Computer Applications"),
+    ("MD", "Master-Detail Relationship"),
+    ("NFR", "Non-Functional Requirement"),
+    ("OWD", "Organization-Wide Defaults"),
+    ("PaaS", "Platform as a Service"),
+    ("RBAC", "Role-Based Access Control"),
+    ("SaaS", "Software as a Service"),
+    ("SLDS", "Salesforce Lightning Design System"),
+    ("SMTP", "Simple Mail Transfer Protocol"),
+    ("SOQL", "Salesforce Object Query Language"),
+    ("SRS", "Software Requirements Specification"),
+    ("UI/UX", "User Interface / User Experience"),
+    ("UTC", "Coordinated Universal Time"),
+    ("VR", "Validation Rule"),
+    ("XML", "Extensible Markup Language"),
+]
+
+ABSTRACT_PARAGRAPHS = [
+    "Software organizations, university innovation labs, and IT consulting teams routinely face inefficiencies when matching developers with suitable projects. Conventional coordination relies on spreadsheets, ad-hoc emails, and manual manager review, resulting in delayed project staffing, duplicate assignments, subjective selection, stale availability tracking, and limited auditability. Skillora: Intelligent Developer Project Management and Team Allocation System addresses these operational gaps through a cloud-native, enterprise-grade application built entirely on the Salesforce Lightning Platform.",
+    "The methodology integrates declarative Salesforce metadata with bulkified, governor-limit-safe Apex programming and modern Lightning Web Components (LWC). The data model comprises ten custom objects—Developer__c, Skill__c, Developer_Skill__c, Project__c, Project_Skill__c, Application__c, Team__c, Team_Member__c, Project_Task__c, and Email_Log__c—connected via Master-Detail and Lookup relationships, enforced by eleven active validation rules, eight formula and cross-object formula fields, and role-based security spanning three roles, three permission sets, Organization-Wide Defaults, and sharing rules.",
+    "Skillora introduces an automated end-to-end allocation pipeline combining weighted skill-based matching with deterministic First-Come, First-Served (FCFS) priority. The SkilloraMatchingController computes weighted match scores using required proficiency ratios, minimum-experience penalties, certification bonuses, and availability checks, strictly disqualifying inactive, unavailable, ongoing-assigned, or zero-skill-match developers. Upon application submission, SkilloraProjectAllocationHandler orders eligible applications by Submission_Timestamp__c, acquires database-level record locks via SOQL FOR UPDATE to prevent concurrent capacity overflow, accepts eligible applicants until project Team_Size__c is reached, and rejects remaining applicants with explicit rejection reasons. Accepted allocations automatically trigger SkilloraApplicationHandler to create or reuse a single Team__c record, insert non-duplicate Team_Member__c records, transition developer availability to Unavailable, and queue templated email notifications logged inside Email_Log__c.",
+    "Notification reliability was engineered across the full lifecycle through five Apex triggers—DeveloperTrigger, DeveloperSkillTrigger, ProjectTrigger, ProjectSkillTrigger, and ApplicationTrigger—ensuring matching eligible developers are notified whether project skills are added after project creation or developer skills are acquired after an open project already exists. Persistent cross-transaction deduplication against Email_Log__c prevents duplicate notifications while preserving retry capability for transient failures. Automated deadline-based availability restoration is executed daily via SkilloraAvailabilityScheduler and SkilloraAvailabilityBatch, keeping developers Unavailable while any assigned project remains ongoing.",
+    "Five custom Lightning Web Components—skilloraDashboard, skilloraProjectList (featuring a seven-tab Project Workspace), skilloraTeamList, skilloraTeamMemberList, and skilloraTaskList—deliver responsive SaaS-grade interfaces backed by six custom reports and the Skillora_Executive_Dashboard. Verification against the target Salesforce Developer Edition org (NewOrg) confirmed 189/189 components in the baseline deployment followed by incremental feature deployments (19/19 in the integration release), 22/22 passing automated Apex unit and integration tests (100% pass rate), 76%–100% line coverage across 19 of 20 Skillora components, and a controlled live end-to-end test validating late developer skill notifications, FCFS acceptance, team/member creation, availability updates, and task CRUD operations. External SMTP inbox delivery and Developer Edition’s 15-emails-per-day ceiling are explicitly documented as operational boundaries.",
+    "Future extensions include integrating a custom domain with verified Org-Wide Email Addresses for higher production email deliverability, adding a dedicated description field on Project_Task__c, resolving duplicate active Skill__c entries via unique-key constraints, extending skill matching with machine-learning recommendation weights, and exposing a developer self-service Experience Cloud portal."
+]
+
+ACKNOWLEDGEMENT_PARAGRAPHS = [
+    "We express our deepest gratitude to our project supervisors, Ms. Riya Rai (Assistant Professor) and Ms. Monika Varshney (Assistant Professor), Department of Computer Applications, KIET Deemed to be University, Ghaziabad, for their invaluable guidance, continuous encouragement, constructive technical feedback, and meticulous review throughout the design, development, testing, and documentation of Skillora.",
+    "We are grateful to the Head of Department and the faculty members of the Faculty of Computer Applications for providing the academic environment, computing resources, and structured guidelines that enabled us to execute this project systematically during the academic session 2026–2027.",
+    "We also thank our families and peers for their constant moral support, testing assistance, and patience during late-night debugging and verification cycles. Finally, we acknowledge the Salesforce Developer documentation community for providing comprehensive technical references on Apex, Lightning Web Components, SOQL, and platform security."
+]
+
+REFERENCES = [
+    'Pressman, R. S., and B. R. Maxim, Software Engineering: A Practitioner\'s Approach, 9th ed. New York, NY, USA: McGraw-Hill Education, 2020. ISBN: 978-1260548006.',
+    'Salesforce Developers, "Apex Batch Processing (Database.Batchable)," Apex Developer Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_batch_interface.htm',
+    'Salesforce Developers, "Apex Developer Guide – Introduction to Apex," Salesforce Platform Documentation. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_intro.htm',
+    'Salesforce Developers, "Apex Scheduler (Schedulable Interface)," Apex Developer Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_scheduler.htm',
+    'Salesforce Developers, "Apex Triggers," Apex Developer Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_triggers.htm',
+    'Salesforce Developers, "Execution Governors and Limits," Apex Developer Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_gov_limits.htm',
+    'Salesforce Developers, "Lightning Web Components Developer Guide," Salesforce Platform Documentation. [Online]. Available: https://developer.salesforce.com/docs/platform/lwc/guide/get-started.html',
+    'Salesforce Developers, "Locking Statements (FOR UPDATE)," Apex Developer Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_locking_statements.htm',
+    'Salesforce Developers, "Messaging Class (Outbound Email)," Apex Reference Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexref.meta/apexref/apex_classes_email_outbound_messaging.htm',
+    'Salesforce Developers, "Salesforce Lightning Design System (SLDS)," Salesforce UX Documentation. [Online]. Available: https://www.lightningdesignsystem.com/',
+    'Salesforce Developers, "Salesforce Security Guide," Salesforce Trust & Security Documentation. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.security.meta/security/security_intro.htm',
+    'Salesforce Developers, "Security Guidelines for Apex and Visualforce Development," Apex Developer Guide. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_security_overview.htm',
+    'Salesforce Developers, "SOQL and SOSL Reference," Salesforce Platform Documentation. [Online]. Available: https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/sforce_api_calls_soql.htm',
+    'Sommerville, I., Software Engineering, 10th ed. Boston, MA, USA: Pearson, 2016. ISBN: 978-0133943030.',
+]
+
+TABLES_CH2 = [
+    ("Table 2.1", "Comparative Analysis of Existing Project Allocation Approaches vs. Skillora",
+     ["Criterion", "Manual / Spreadsheets", "Generic Issue Trackers", "Skillora (Salesforce)"],
+     [
+         ["Unique Developer ID", "Manually typed; error-prone", "User login ID only", "AutoNumber DEV-{0000}"],
+         ["Skill Matching", "Manual visual inspection", "Tag filtering (unweighted)", "Weighted score, exp & cert logic"],
+         ["Allocation Fairness", "Subjective / ad-hoc", "Manual assignment", "Deterministic FCFS + Timestamp"],
+         ["Concurrency Safety", "High risk of over-allocation", "No project-capacity lock", "SOQL FOR UPDATE row locking"],
+         ["Team Auto-Creation", "Manual setup", "Manual group creation", "Auto Team__c & Team_Member__c"],
+         ["Availability Tracking", "Rarely updated on time", "Static / manual status", "Auto Unavailable + Daily Batch"],
+         ["Email Audit Trail", "Scattered in personal inbox", "Basic notifications", "7 Templates + Email_Log__c + Dedup"],
+         ["Late Skill Alerts", "Missed completely", "Not supported", "ProjectSkill & DeveloperSkill Triggers"],
+         ["Security & Governance", "Weak file-level sharing", "Workspace-level only", "Roles, PermSets, OWD, Sharing Rules"],
+     ])
+]
+
+TABLES_CH3 = [
+    ("Table 3.1", "Functional Requirements Matrix (FR-01 to FR-15)",
+     ["ID", "Requirement", "Implemented Module / Component"],
+     [
+         ["FR-01", "Register developers with auto-generated unique Developer ID (DEV-XXXX)", "Developer__c, DeveloperTrigger"],
+         ["FR-02", "Capture developer technical skills, proficiency, experience & certifications", "Developer_Skill__c, Skill__c"],
+         ["FR-03", "Create/manage projects with team size, dates, priority, budget & status", "Project__c, SkilloraProjectController"],
+         ["FR-04", "Define required project skills, levels, min experience & weights", "Project_Skill__c, ProjectSkillTrigger"],
+         ["FR-05", "Rank developers using weighted skill matching & eligibility checks", "SkilloraMatchingController"],
+         ["FR-06", "Notify eligible developers on project open & late skill additions", "Project/DeveloperSkillTriggers, EmailHandler"],
+         ["FR-07", "Submit project applications with reliable submission timestamps", "Application__c, ApplicationController"],
+         ["FR-08", "Prevent duplicate applications from same developer on same project", "ApplicationTrigger, AllocationHandler"],
+         ["FR-09", "Process eligible applications in strict FCFS order with row locking", "SkilloraProjectAllocationHandler"],
+         ["FR-10", "Auto-create/reuse Team__c & insert non-duplicate Team_Member__c", "SkilloraApplicationHandler"],
+         ["FR-11", "Mark assigned developers Unavailable & restore after all deadlines pass", "AvailabilityService, Batch, Scheduler"],
+         ["FR-12", "Full Project Task CRUD with completion validation & auto-complete flow", "Project_Task__c, TaskController, Flow"],
+         ["FR-13", "Audit outbound emails & prevent duplicate cross-transaction sending", "SkilloraEmailNotification, Email_Log__c"],
+         ["FR-14", "Enforce role-based object, field, and record-level access control", "3 Roles, 3 PermSets, OWDs, 2 Sharing"],
+         ["FR-15", "Provide KPI dashboard, reports, and integrated management tabs", "5 LWCs, 6 Reports, Executive Dashboard"],
+     ]),
+    ("Table 3.2", "Non-Functional Requirements Specification (NFR-01 to NFR-08)",
+     ["ID", "Category", "Specification & Enforcement Mechanism"],
+     [
+         ["NFR-01", "Governor-Limit Safety", "Bulkified SOQL/DML outside loops; <= 10 email calls per transaction."],
+         ["NFR-02", "Concurrency Integrity", "Sorted Project__c IDs locked via FOR UPDATE before capacity checks."],
+         ["NFR-03", "Security & Privacy", "with sharing controllers, Private OWDs on PII objects, FLS via PermSets."],
+         ["NFR-04", "Reliability & Auditability", "allOrNothing=false email sends; Email_Log__c records Sent/Failed/Skipped."],
+         ["NFR-05", "Idempotency", "Static sentKeys + persistent Email_Log__c deduplication prevent duplicates."],
+         ["NFR-06", "Usability & Responsiveness", "Responsive LWC SaaS UI with cards, tables, modals, search & filters."],
+         ["NFR-07", "Maintainability", "Separation of concerns: Trigger -> Handler -> Service -> Controller -> LWC."],
+         ["NFR-08", "Testability", "Isolated @IsTest classes using TestDataFactory without SeeAllData=true."],
+     ]),
+    ("Table 3.3", "Hardware Requirements",
+     ["Component", "Development Machine (Minimum)", "End-User Client"],
+     [
+         ["Processor", "Dual-core 2.0 GHz or higher (64-bit)", "Any modern CPU"],
+         ["RAM", "8 GB minimum (16 GB recommended)", "4 GB minimum"],
+         ["Storage", "20 GB free disk space (project, backups, CLI)", "Browser cache only"],
+         ["Display", "1366 × 768 or higher (1920 × 1080 preferred)", "1280 × 720 or mobile"],
+         ["Network", "Broadband internet for Salesforce Cloud & CLI", "Standard internet"],
+     ]),
+    ("Table 3.4", "Software and Platform Requirements",
+     ["Layer", "Technology / Tool", "Version / Details"],
+     [
+         ["Cloud Platform", "Salesforce Lightning Platform", "Developer Edition (NewOrg), API v67.0/68.0"],
+         ["Backend Language", "Apex (Classes, Triggers, Batch, Scheduler)", "Object-oriented multi-tenant runtime"],
+         ["Query Language", "SOQL", "Inline & dynamic queries with FOR UPDATE"],
+         ["Frontend Framework", "Lightning Web Components (LWC)", "HTML5, ES6+ JavaScript, Scoped CSS, SLDS"],
+         ["Declarative Tools", "Flow Builder, VRs, Formulas, Reports", "Project_Task_Auto_Complete + 11 VRs"],
+         ["CLI & Deployment", "Salesforce CLI (sf)", "2.162.7 win32-x64 node-v26.15.0"],
+         ["IDE & Docs", "VS Code / Python (python-docx, matplotlib)", "Automation, diagrams & verification"],
+     ]),
+    ("Table 3.5", "User Roles and Responsibility Matrix",
+     ["Role / Actor", "Role Hierarchy / PermSet", "Primary Permissions & Responsibilities"],
+     [
+         ["Director / Admin", "Skillora_Director / Skillora_Admin", "Full CRUD, View/Modify All on all 10 objects, Email_Log__c audit, Reports & Dashboard."],
+         ["Project Manager", "Skillora_Project_Manager", "Manage projects, skills, tasks, teams, view matching scores & FCFS applications."],
+         ["Developer", "Skillora_Developer", "Maintain own profile/skills, browse open projects, submit apps, view assigned tasks."],
+         ["System Scheduler", "Automated Apex Context", "Executes SkilloraAvailabilityScheduler daily at 00:30 IST (19:00 UTC)."],
+     ]),
+    ("Table 3.6", "Core Use Case Specifications (UC-01 to UC-08)",
+     ["UC ID", "Use Case", "Primary Actor", "Outcome / Post-Condition"],
+     [
+         ["UC-01", "Register Developer", "Admin / Developer", "DEV-XXXX assigned; Active/Available defaults; Welcome + Admin emails logged."],
+         ["UC-02", "Add Developer Skills", "Developer / Admin", "Developer_Skill__c inserted; DeveloperSkillTrigger alerts matching open projects."],
+         ["UC-03", "Create Project & Skills", "Project Manager", "Project__c Open; ProjectSkillTrigger notifies eligible matching developers."],
+         ["UC-04", "Run Skill Matching", "Project Manager", "Sorted match list with % score, availability & eligibility reason."],
+         ["UC-05", "Apply & FCFS Allocate", "Developer / System", "Timestamped app locked & Accepted/Rejected; Team & Member auto-created."],
+         ["UC-06", "Manage Teams & Members", "Project Manager", "View capacity, update status, remove member (refreshes availability)."],
+         ["UC-07", "Manage Project Tasks", "Project Manager", "Create/Edit/Delete tasks; Flow auto-completes at 100% completion."],
+         ["UC-08", "Daily Availability Refresh", "Apex Scheduler", "Restores Available only when no ongoing project remains."],
+     ]),
+]
+
+TABLES_CH4 = [
+    ("Table 4.1", "Skillora Custom Object Relationship Summary",
+     ["Child Object", "Field API Name", "Parent Object", "Relationship Type", "Cascade / Sharing"],
+     [
+         ["Developer_Skill__c", "Developer__c", "Developer__c", "Master-Detail", "ControlledByParent"],
+         ["Developer_Skill__c", "Skill__c", "Skill__c", "Lookup", "Independent"],
+         ["Project_Skill__c", "Project__c", "Project__c", "Master-Detail", "ControlledByParent"],
+         ["Project_Skill__c", "Skill__c", "Skill__c", "Lookup", "Independent"],
+         ["Application__c", "Project__c", "Project__c", "Lookup", "Private OWD"],
+         ["Application__c", "Developer__c", "Developer__c", "Lookup", "Private OWD"],
+         ["Team__c", "Project__c", "Project__c", "Master-Detail", "ControlledByParent"],
+         ["Team__c", "Team_Lead__c", "Developer__c", "Lookup", "Optional"],
+         ["Team_Member__c", "Team__c", "Team__c", "Master-Detail", "ControlledByParent"],
+         ["Team_Member__c", "Developer__c", "Developer__c", "Lookup", "Independent"],
+         ["Project_Task__c", "Project__c", "Project__c", "Master-Detail", "ControlledByParent"],
+         ["Project_Task__c", "Assigned_Developer__c", "Developer__c", "Lookup", "Optional"],
+         ["Project__c", "Assigned_Developer__c", "Developer__c", "Lookup", "Optional"],
+     ]),
+    ("Table 4.2", "Skill Proficiency Scoring Weights in SkilloraMatchingController",
+     ["Developer Level vs. Required Level", "Base Ratio", "Experience Penalty", "Certification Bonus", "Notes"],
+     [
+         ["actual >= required (or required = 0)", "1.00", "×0.75 if below min exp", "+0.05 (cap 1.00)", "Full skill proficiency"],
+         ["actual = required − 1", "0.75", "×0.75 if below min exp", "+0.05 (cap 1.00)", "One tier below required"],
+         ["actual = required − 2", "0.50", "×0.75 if below min exp", "+0.05 (cap 1.00)", "Two tiers below required"],
+         ["actual ≤ required − 3", "0.25", "×0.75 if below min exp", "+0.05 (cap 1.00)", "Entry-level partial match"],
+         ["Skill missing (matchedSkills = 0)", "0.00", "N/A", "None", "Score = 0; no +5 Avail bonus"],
+     ]),
+]
+
+TABLES_CH5 = [
+    ("Table 5.1", "Formula and Cross-Object Formula Fields in Skillora (8 Fields)",
+     ["Object", "Field API Name", "Type", "Cross-Object / Logic Summary"],
+     [
+         ["Project__c", "Assigned_Developer_ID__c", "Text (Formula)", "Cross-object: Assigned_Developer__r.Developer_ID__c"],
+         ["Project__c", "Days_Remaining__c", "Number (Formula)", "Deadline__c − TODAY() for active projects"],
+         ["Project__c", "Is_Overdue__c", "Checkbox (Formula)", "TRUE when Deadline__c < TODAY() and not Closed"],
+         ["Application__c", "Developer_ID__c", "Text (Formula)", "Cross-object: Developer__r.Developer_ID__c"],
+         ["Application__c", "Developer_Email__c", "Text (Formula)", "Cross-object: Developer__r.Email__c"],
+         ["Application__c", "Project_Deadline__c", "Date (Formula)", "Cross-object: Project__r.Deadline__c"],
+         ["Team_Member__c", "Developer_ID__c", "Text (Formula)", "Cross-object: Developer__r.Developer_ID__c"],
+         ["Team_Member__c", "Project_Name__c", "Text (Formula)", "Cross-object: Team__r.Project__r.Name"],
+     ]),
+    ("Table 5.3", "Skillora Email Templates and Triggering Events (7 Classic Templates)",
+     ["Template DeveloperName", "Event / Trigger", "Recipient", "Logged Email_Type__c"],
+     [
+         ["Skillora_Developer_Welcome", "DeveloperTrigger (after insert)", "Developer__c.Email__c", "Developer Registration"],
+         ["Skillora_Project_Notification", "Project/ProjectSkill/DeveloperSkill", "Eligible matched devs", "Project Notification"],
+         ["Skillora_Application_Submitted", "ApplicationTrigger (after insert)", "Applicant Email__c", "Application Submitted"],
+         ["Skillora_Application_Accepted", "AllocationHandler (Accepted)", "Applicant Email__c", "Application Accepted"],
+         ["Skillora_Application_Rejected", "AllocationHandler (Rejected)", "Applicant Email__c", "Application Rejected"],
+         ["Skillora_Team_Allocation", "ApplicationHandler (Member created)", "Assigned dev Email__c", "Team Allocation"],
+         ["Skillora_Project_Completed", "ProjectTrigger (Status=Completed)", "Team members + Lead", "Project Completed"],
+     ]),
+    ("Table 5.4", "Organization-Wide Defaults and Sharing Configuration",
+     ["Custom Object", "Internal OWD", "External OWD", "Sharing Rules / Notes"],
+     [
+         ["Project__c", "Read", "Private", "Visible org-wide for discovery; edited by Admin/PM"],
+         ["Application__c", "Private", "Private", "Application__c.sharingRules-meta.xml"],
+         ["Developer__c", "Private", "Private", "Developer__c.sharingRules-meta.xml"],
+         ["Team__c", "ControlledByParent", "ControlledByParent", "Inherits from Project__c"],
+         ["Team_Member__c", "ReadWrite", "Private", "Accessible to managers & leads"],
+         ["Project_Task__c", "ControlledByParent", "ControlledByParent", "Inherits from Project__c"],
+         ["Project_Skill__c", "ControlledByParent", "ControlledByParent", "Inherits from Project__c"],
+         ["Developer_Skill__c", "ControlledByParent", "ControlledByParent", "Inherits from Developer__c"],
+         ["Skill__c", "ReadWrite", "Private", "Shared taxonomy"],
+         ["Email_Log__c", "ReadWrite", "Private", "Audit trail (Admin tab enabled)"],
+     ]),
+    ("Table 5.5", "Skillora Permission Sets and Object Access Matrix",
+     ["Permission Set", "Core Purpose", "Class & Tab Access"],
+     [
+         ["Skillora_Admin", "Full CRUD + View/Modify All on all 10 objects", "All 14 runtime Apex classes; Skillora app + Email_Log__c, Teams, Members, Tasks tabs"],
+         ["Skillora_Project_Manager", "Project, Skill, Team, Task & Application management", "PM-scoped controllers & pages"],
+         ["Skillora_Developer", "Developer profile, skills & own application access", "Least-privilege developer access"],
+     ]),
+    ("Table 5.6", "Reports and Executive Dashboard Inventory",
+     ["Artifact API Name", "Type", "Folder / Purpose"],
+     [
+         ["Skillora_Applications_by_Status", "Report", "Skillora_Reports – FCFS Accepted/Rejected/Pending breakdown"],
+         ["Skillora_Developers_by_Availability", "Report", "Skillora_Reports – Available vs. Unavailable talent pool"],
+         ["Skillora_Email_Notification_Logs", "Report", "Skillora_Reports – Sent/Failed/Skipped notification audit"],
+         ["Skillora_Projects_by_Status", "Report", "Skillora_Reports – Portfolio lifecycle summary"],
+         ["Skillora_Skill_Demand", "Report", "Skillora_Reports – Required skill frequency across projects"],
+         ["Skillora_Team_Allocation", "Report", "Skillora_Reports – Team rosters and assigned developers"],
+         ["Skillora_Executive_Dashboard", "Dashboard", "Skillora_Dashboards – Visual executive overview"],
+     ]),
+]
+
+TABLES_CH6 = [
+    ("Table 6.1", "Apex Test Suite Execution Summary (Verified from NewOrg)",
+     ["Test Run ID", "Date (UTC)", "Test Classes", "Methods Ran", "Passed", "Failed", "Pass Rate"],
+     [
+         ["707hg00000DYvQ7AAL", "2026-12-23 16:18", "6 Skillora classes", "16", "16", "0", "100% (Historical baseline)"],
+         ["707hg00000Dg7AUAAZ", "2026-12-24 19:33", "6 Skillora classes", "22", "22", "0", "100% (Current suite)"],
+     ]),
+    ("Table 6.2", "FCFS Allocation Test Cases and Results",
+     ["TC ID", "Scenario", "Expected Result", "Verified By", "Status"],
+     [
+         ["TC-FCFS-01", "Team size = 3; 4 eligible apps in order", "First 3 Accepted, 4th Rejected (capacity)", "SkilloraAllocationTest", "Pass"],
+         ["TC-FCFS-02", "1st applicant Inactive; 2nd Active/Avail", "1st Rejected, 2nd Accepted", "SkilloraAllocationTest", "Pass"],
+         ["TC-FCFS-03", "1st applicant Unavailable; 2nd Available", "1st Rejected, 2nd Accepted", "SkilloraAllocationTest", "Pass"],
+         ["TC-FCFS-04", "Team already full (capacity reached)", "New app Rejected; Team size unchanged", "SkilloraAllocationTest", "Pass"],
+         ["TC-FCFS-05", "Same dev applies twice to same project", "Duplicate application prevented", "SkilloraAllocationTest", "Pass"],
+         ["TC-FCFS-06", "Same dev applies to 2 ongoing projects", "Only 1 accepted; 2nd rejected", "SkilloraAllocationTest", "Pass"],
+         ["TC-FCFS-07", "Bulk simultaneous apps on same project", "FOR UPDATE prevents overflow", "SkilloraAllocationTest", "Pass"],
+     ]),
+    ("Table 6.3", "Skill Matching Test Cases and Results",
+     ["TC ID", "Scenario", "Expected Result", "Verified By", "Status"],
+     [
+         ["TC-SM-01", "Certified expert vs. partial match", "Descending score; exact match first", "SkilloraMatchingControllerTest", "Pass"],
+         ["TC-SM-02", "Zero matching skills (Available)", "Score = 0 (no +5 bonus); ineligible", "SkilloraMatchingControllerTest", "Pass"],
+         ["TC-SM-03", "Inactive developer with expert skill", "Excluded from match results", "SkilloraMatchingControllerTest", "Pass"],
+         ["TC-SM-04", "Unavailable developer with expert skill", "Scored but marked isEligible=false", "SkilloraMatchingControllerTest", "Pass"],
+         ["TC-SM-05", "Null projectId or project with no skills", "Returns empty list safely", "SkilloraMatchingControllerTest", "Pass"],
+     ]),
+    ("Table 6.4", "Team, Team Member, Availability, and Task Test Cases",
+     ["TC ID", "Scenario", "Expected Result", "Verified By", "Status"],
+     [
+         ["TC-TM-01", "Auto Team__c & Team_Member__c creation", "1 Team + unique active Members", "SkilloraAllocationTest", "Pass"],
+         ["TC-TM-02", "getAllTeams & getAllTeamMembers", "Returns Project, Team, Email, Role, Score", "SkilloraControllersTest", "Pass"],
+         ["TC-TM-03", "Remove member restores availability", "Refreshes Availability if no ongoing", "SkilloraControllersTest", "Pass"],
+         ["TC-AV-01", "Deadline past with 1 vs. 2 ongoing projects", "Restored only when 0 ongoing remain", "SkilloraAvailabilitySchedulerTest", "Pass"],
+         ["TC-AV-02", "Project Completed refreshes & notifies", "Team notified; availability refreshed", "SkilloraAvailabilitySchedulerTest", "Pass"],
+         ["TC-AV-03", "Scheduled Apex cron execution", "Scheduler invokes Batch cleanly", "SkilloraAvailabilitySchedulerTest", "Pass"],
+         ["TC-TK-01", "Task create, edit, complete, delete", "All CRUD updates persisted; 0 left on del", "SkilloraControllersTest", "Pass"],
+         ["TC-TK-02", "Task_Completion_Check VR (0/50/100%)", "0–100% accepted; <0 or >100% rejected", "Phase 2 VR test + ControllersTest", "Pass"],
+     ]),
+    ("Table 6.5", "Email Notification & Duplicate Prevention Test Cases",
+     ["TC ID", "Scenario", "Expected Result", "Verified By", "Status"],
+     [
+         ["TC-EM-01", "Valid, duplicate, blank & invalid emails", "Dup skipped; invalid logged Skipped", "SkilloraEmailNotificationTest", "Pass"],
+         ["TC-EM-02", "Draft → Open notifies matched only", "Only matched eligible dev + 1 Admin", "SkilloraEmailNotificationTest", "Pass"],
+         ["TC-EM-03", "Project skills added after Open project", "ProjectSkillTrigger sends once per dev", "SkilloraEmailNotificationTest", "Pass"],
+         ["TC-EM-04", "Ineligible devs excluded on skill insert", "0 dev emails; 1 Admin email", "SkilloraEmailNotificationTest", "Pass"],
+         ["TC-EM-05", "No matching developers on project", "0 dev emails; Admin still notified", "SkilloraEmailNotificationTest", "Pass"],
+         ["TC-EM-06", "Dev skill added after Open project", "DeveloperSkillTrigger sends once", "SkilloraEmailNotificationTest", "Pass"],
+         ["TC-EM-07", "External Gmail SMTP inbox receipt", "Confirmed in recipient inbox", "Manual check required", "Not Executed (CLI)"],
+     ]),
+    ("Table 6.6", "Live End-to-End Verification Logs (E2E_PROOF_20261225_* in NewOrg)",
+     ["Email Log", "Email Type", "Recipient (Redacted)", "Status", "Sent At (UTC)"],
+     [
+         ["EL-00132", "Developer Registration", "s***@gmail.com", "Sent", "2026-12-24 19:50:49"],
+         ["EL-00133", "Admin - Developer Registration", "s***@gmail.com", "Sent", "2026-12-24 19:50:49"],
+         ["EL-00134", "Admin - Project Open", "s***@gmail.com", "Sent", "2026-12-24 19:50:50"],
+         ["EL-00135", "Project Notification (Late Skill)", "s***@gmail.com", "Sent", "2026-12-24 19:51:29"],
+         ["EL-00136", "Team Allocation", "s***@gmail.com", "Sent", "2026-12-24 19:51:59"],
+         ["EL-00137", "Application Accepted", "s***@gmail.com", "Sent", "2026-12-24 19:51:59"],
+         ["EL-00138", "Application Submitted (APP-0077)", "s***@gmail.com", "Sent", "2026-12-24 19:51:59"],
+         ["EL-00139", "Admin - Application Accepted", "s***@gmail.com", "Sent", "2026-12-24 19:51:59"],
+     ]),
+    ("Table 6.7", "Verified Salesforce Deployment History (NewOrg)",
+     ["Deploy ID", "Date (UTC)", "Components", "Errors", "Summary"],
+     [
+         ["0Afhg000004vN5dCAE", "2026-12-23 16:18", "189 / 189", "0", "Complete Skillora baseline deployment"],
+         ["0Afhg000004vVHhCAM", "2026-12-23 18:41", "3 / 3", "0", "ProjectSkillTrigger & persistent dedup"],
+         ["0Afhg000004vQYACA2", "2026-12-23 18:43", "2 / 2", "0", "Updated email & controller test classes"],
+         ["0Afhg000004vVWDCA2", "2026-12-23 18:46", "1 / 1", "0", "Split delayed-skill test under 15/day cap"],
+         ["0Afhg000004wy9ZCAQ", "2026-12-24 19:32", "19 / 19", "0", "DeveloperSkillTrigger, 3 LWCs, Workspace, App"],
+         ["0Afhg000004wyEPCAY", "2026-12-24 19:34", "1 / 1", "0", "Skillora_Admin new tab visibility"],
+     ]),
+    ("Table 6.8", "Live Apex Code Coverage by Component (ApexCodeCoverageAggregate)",
+     ["Apex Class / Trigger", "Lines Covered", "Lines Uncovered", "Coverage (%)"],
+     [
+         ["ApplicationTrigger", "17", "0", "100.0%"],
+         ["DeveloperTrigger", "4", "0", "100.0%"],
+         ["SkilloraAvailabilityBatch", "9", "0", "100.0%"],
+         ["SkilloraDeveloperTriggerHandler", "50", "1", "98.0%"],
+         ["ProjectTrigger", "24", "1", "96.0%"],
+         ["ProjectSkillTrigger", "17", "1", "94.4%"],
+         ["SkilloraDashboardController", "153", "9", "94.4%"],
+         ["SkilloraProjectAllocationHandler", "258", "19", "93.1%"],
+         ["SkilloraApplicationHandler", "145", "11", "92.9%"],
+         ["SkilloraMatchingController", "144", "13", "91.7%"],
+         ["SkilloraTeamController", "166", "15", "91.7%"],
+         ["SkilloraEmailNotification", "162", "16", "91.0%"],
+         ["SkilloraAvailabilityService", "80", "8", "90.9%"],
+         ["SkilloraProjectEmailHandler", "147", "16", "90.2%"],
+         ["SkilloraApplicationController", "70", "8", "89.7%"],
+         ["DeveloperSkillTrigger", "22", "3", "88.0%"],
+         ["SkilloraAvailabilityScheduler", "7", "1", "87.5%"],
+         ["SkilloraProjectController", "76", "11", "87.4%"],
+         ["SkilloraTaskController", "101", "32", "75.9%"],
+         ["SkilloraProjectTaskSeeder (utility)", "0", "97", "0.0%"],
+     ]),
+]
+
+SCREENSHOT_SLOTS = [
+    ("Fig. 6.2", "Skillora Dashboard (Skillora_Home)", "fig_6_2_dashboard.png"),
+    ("Fig. 6.3", "Developer Management List (Developer__c)", "fig_6_3_developers.png"),
+    ("Fig. 6.4", "Developer Profile Record Page (DEV-0093)", "fig_6_4_dev_profile.png"),
+    ("Fig. 6.5", "Developer Skills Related List / Tab (Developer_Skill__c)", "fig_6_5_dev_skills.png"),
+    ("Fig. 6.6", "Project Creation Modal / Form (skilloraProjectList)", "fig_6_6_proj_create.png"),
+    ("Fig. 6.7", "Project Details and Workspace Overview (Project__c)", "fig_6_7_proj_overview.png"),
+    ("Fig. 6.8", "Project Skills (Project_Skill__c)", "fig_6_8_proj_skills.png"),
+    ("Fig. 6.9", "Skill Matching Results Tab (SkilloraMatchingController)", "fig_6_9_matching.png"),
+    ("Fig. 6.10", "Application Management and FCFS Decisions (Application__c)", "fig_6_10_applications.png"),
+    ("Fig. 6.11", "Team Management Page (Skillora_Teams)", "fig_6_11_teams.png"),
+    ("Fig. 6.12", "Team Members Directory (Skillora_Team_Members)", "fig_6_12_members.png"),
+    ("Fig. 6.13", "Project Tasks Management Page (Skillora_Project_Tasks)", "fig_6_13_tasks.png"),
+    ("Fig. 6.14", "Email Logs Tab (Email_Log__c)", "fig_6_14_email_logs.png"),
+    ("Fig. 6.15", "Skillora Reports Folder (Skillora_Reports)", "fig_6_15_reports.png"),
+    ("Fig. 6.16", "Skillora Executive Dashboard (Skillora_Executive_Dashboard)", "fig_6_16_exec_dash.png"),
+]

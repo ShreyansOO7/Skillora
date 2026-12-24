@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Availability --></label>
+    <name>Availability__c</name>
+    <picklistValues>
+        <masterLabel>Available</masterLabel>
+        <translation><!-- Available --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Busy</masterLabel>
+        <translation><!-- Busy --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partially Available</masterLabel>
+        <translation><!-- Partially Available --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Unavailable</masterLabel>
+        <translation><!-- Unavailable --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

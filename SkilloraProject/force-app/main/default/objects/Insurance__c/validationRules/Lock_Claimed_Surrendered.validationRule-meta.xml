@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lock_Claimed_Surrendered</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+NOT($Profile.Name = &quot;System Administrator&quot;),
+OR(
+ISPICKVAL(Status__c,&quot;CLAIMED&quot;),
+ISPICKVAL(Status__c,&quot;SURRENDERED&quot;)
+)
+)</errorConditionFormula>
+    <errorMessage>Claimed or Surrendered policy cannot be edited.</errorMessage>
+</ValidationRule>

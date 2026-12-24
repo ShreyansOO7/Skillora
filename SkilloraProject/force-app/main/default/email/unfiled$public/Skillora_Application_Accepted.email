@@ -1,0 +1,16 @@
+Hello {{DEVELOPER_NAME}},
+
+Congratulations! Your application has been ACCEPTED on Skillora.
+
+Allocation Details:
+- Application #: {{APPLICATION_NAME}}
+- Developer ID: {{DEVELOPER_ID}}
+- Project: {{PROJECT_NAME}}
+- Project Deadline: {{PROJECT_DEADLINE}}
+- Match Score: {{MATCH_SCORE}}%
+
+Your availability has been updated to Unavailable while this project is ongoing.
+You will receive your team allocation details shortly.
+
+Best regards,
+Skillora Platform Team

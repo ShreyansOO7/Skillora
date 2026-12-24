@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Salary_Range_Limit</fullName>
+    <active>true</active>
+    <description>Validates that the range between Salary Min and Salary Max is no greater than $20,000.</description>
+    <errorConditionFormula>ABS(Salary_Max__c - Salary_Min__c) &gt; 20000</errorConditionFormula>
+    <errorDisplayField>Salary_Max__c</errorDisplayField>
+    <errorMessage>Salary range cannot exceed $20,000.</errorMessage>
+</ValidationRule>

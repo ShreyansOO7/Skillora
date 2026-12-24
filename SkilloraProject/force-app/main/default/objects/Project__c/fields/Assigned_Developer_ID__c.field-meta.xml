@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assigned_Developer_ID__c</fullName>
+    <externalId>false</externalId>
+    <formula>Assigned_Developer__r.Developer_ID__c</formula>
+    <label>Assigned Developer ID</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

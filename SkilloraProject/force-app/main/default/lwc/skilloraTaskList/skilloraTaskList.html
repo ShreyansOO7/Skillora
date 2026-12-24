@@ -1,0 +1,293 @@
+<template>
+    <div class="skt-shell">
+
+        <!-- HERO HEADER -->
+        <header class="skt-header skt-animate-in">
+            <div>
+                <span class="skt-eyebrow">SKILLORA WORKSPACE • PROJECT TASKS</span>
+                <h1>Project Task Management</h1>
+                <p>Create, edit, assign, track progress, update status &amp; completion, and delete project tasks with real-time Salesforce updates.</p>
+            </div>
+            <div class="skt-header-actions">
+                <button class="skt-btn-icon-glass" title="Refresh tasks" onclick={handleRefresh}>
+                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                </button>
+                <button class="skt-btn-glass" onclick={handleOpenStandardList}>
+                    <lightning-icon icon-name="utility:open" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>Standard List</span>
+                </button>
+                <button class="skt-btn-primary" onclick={openCreateModal}>
+                    <lightning-icon icon-name="utility:add" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>New Task</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI STRIP -->
+        <section class="skt-stats-row skt-animate-in skt-delay-1">
+            <div class="skt-stat-pill" data-status="All" onclick={handleQuickStatus}>
+                <span class="skt-stat-num">{totalCount}</span>
+                <span class="skt-stat-lbl">Total Tasks</span>
+            </div>
+            <div class="skt-stat-pill skt-pill-slate" data-status="Not Started" onclick={handleQuickStatus}>
+                <span class="skt-stat-num">{notStartedCount}</span>
+                <span class="skt-stat-lbl">Not Started</span>
+            </div>
+            <div class="skt-stat-pill skt-pill-blue" data-status="In Progress" onclick={handleQuickStatus}>
+                <span class="skt-stat-num">{inProgressCount}</span>
+                <span class="skt-stat-lbl">In Progress</span>
+            </div>
+            <div class="skt-stat-pill skt-pill-rose" data-status="Blocked" onclick={handleQuickStatus}>
+                <span class="skt-stat-num">{blockedCount}</span>
+                <span class="skt-stat-lbl">Blocked</span>
+            </div>
+            <div class="skt-stat-pill skt-pill-emerald" data-status="Completed" onclick={handleQuickStatus}>
+                <span class="skt-stat-num">{completedCount}</span>
+                <span class="skt-stat-lbl">Completed</span>
+            </div>
+        </section>
+
+        <!-- TOOLBAR -->
+        <section class="skt-toolbar skt-animate-in skt-delay-1">
+            <lightning-input
+                type="search"
+                label="Search Tasks"
+                variant="label-hidden"
+                placeholder="Search by task name, project, or assigned developer..."
+                value={searchKey}
+                onchange={handleSearch}>
+            </lightning-input>
+            <lightning-combobox
+                label="Project"
+                variant="label-hidden"
+                value={selectedProject}
+                options={projectFilterOptions}
+                onchange={handleProjectFilter}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Status"
+                variant="label-hidden"
+                value={selectedStatus}
+                options={statusFilterOptions}
+                onchange={handleStatusFilter}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Priority"
+                variant="label-hidden"
+                value={selectedPriority}
+                options={priorityFilterOptions}
+                onchange={handlePriorityFilter}>
+            </lightning-combobox>
+            <template if:true={hasActiveFilters}>
+                <button class="skt-clear-btn" onclick={clearFilters}>Clear</button>
+            </template>
+        </section>
+
+        <template if:true={errorMessage}>
+            <div class="skt-error-box">
+                <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                <span>{errorMessage}</span>
+                <button class="skt-btn-row" onclick={handleRefresh}>Retry</button>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="skt-loading">
+                <lightning-spinner alternative-text="Loading tasks" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={hasFilteredTasks}>
+                <div class="skt-table-card">
+                    <div class="skt-table-scroll">
+                        <table class="skt-table">
+                            <thead>
+                                <tr>
+                                    <th>Task Name</th>
+                                    <th>Project</th>
+                                    <th>Assigned Developer</th>
+                                    <th>Priority</th>
+                                    <th>Start Date</th>
+                                    <th>Due Date</th>
+                                    <th>Completion</th>
+                                    <th>Status</th>
+                                    <th class="skt-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={filteredTasks} for:item="task">
+                                    <tr key={task.id} class="skt-row">
+                                        <td>
+                                            <button class="skt-link" data-id={task.id} data-object="Project_Task__c" onclick={handleOpenRecord}>
+                                                {task.name}
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <button class="skt-link" data-id={task.projectId} data-object="Project__c" onclick={handleOpenRecord}>
+                                                {task.projectNameDisplay}
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <template if:true={task.developerId}>
+                                                <button class="skt-link" data-id={task.developerId} data-object="Developer__c" onclick={handleOpenRecord}>
+                                                    {task.developerNameDisplay}
+                                                </button>
+                                                <span class="skt-sub">{task.developerCode}</span>
+                                            </template>
+                                            <template if:false={task.developerId}>
+                                                <span class="skt-muted">Unassigned</span>
+                                            </template>
+                                        </td>
+                                        <td><span class={task.priorityClass}>{task.priorityDisplay}</span></td>
+                                        <td class="skt-num">{task.startDateDisplay}</td>
+                                        <td class="skt-num">{task.dueDateDisplay}</td>
+                                        <td>
+                                            <div class="skt-progress-wrap">
+                                                <span class="skt-pct">{task.completionDisplay}%</span>
+                                                <div class="skt-track">
+                                                    <div class="skt-fill" style={task.barStyle}></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class={task.statusClass}>{task.statusDisplay}</span></td>
+                                        <td class="skt-right">
+                                            <div class="skt-actions">
+                                                <template if:true={task.canComplete}>
+                                                    <button class="skt-btn-row-primary" data-id={task.id} onclick={handleQuickComplete}>Complete</button>
+                                                </template>
+                                                <button class="skt-btn-row" data-id={task.id} onclick={openEditModal}>Edit</button>
+                                                <button class="skt-btn-row skt-btn-danger" data-id={task.id} data-name={task.name} onclick={askDeleteTask}>Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+
+            <template if:false={hasFilteredTasks}>
+                <div class="skt-empty">
+                    <lightning-icon icon-name="utility:task" size="medium"></lightning-icon>
+                    <h2>No project tasks found</h2>
+                    <p>Create a task and link it to any project and developer to start tracking progress.</p>
+                    <button class="skt-btn-primary" onclick={openCreateModal}>Create First Task</button>
+                </div>
+            </template>
+        </template>
+
+        <!-- CREATE / EDIT TASK MODAL -->
+        <template if:true={isFormModalOpen}>
+            <div class="skt-backdrop" onclick={closeFormModal}>
+                <div class="skt-modal" onclick={stopProp}>
+                    <div class="skt-modal-head">
+                        <div>
+                            <span class="skt-eyebrow">{formEyebrow}</span>
+                            <h2>{formTitle}</h2>
+                        </div>
+                        <button class="skt-modal-close" onclick={closeFormModal}>
+                            <lightning-icon icon-name="utility:close" size="small" variant="inverse"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="skt-modal-body">
+                        <div class="skt-form-grid">
+                            <div class="skt-span-2">
+                                <lightning-input
+                                    label="Task Name"
+                                    required
+                                    value={taskForm.taskName}
+                                    data-field="taskName"
+                                    onchange={handleFormChange}
+                                    placeholder="e.g., Implement Apex trigger bulkification">
+                                </lightning-input>
+                            </div>
+                            <template if:false={isEditMode}>
+                                <lightning-combobox
+                                    label="Project"
+                                    required
+                                    value={taskForm.projectId}
+                                    options={projectPickOptions}
+                                    data-field="projectId"
+                                    onchange={handleFormChange}
+                                    placeholder="Select project">
+                                </lightning-combobox>
+                            </template>
+                            <lightning-combobox
+                                label="Assigned Developer"
+                                required
+                                value={taskForm.developerId}
+                                options={developerPickOptions}
+                                data-field="developerId"
+                                onchange={handleFormChange}
+                                placeholder="Select developer">
+                            </lightning-combobox>
+                            <lightning-combobox
+                                label="Priority"
+                                value={taskForm.priority}
+                                options={priorityPickOptions}
+                                data-field="priority"
+                                onchange={handleFormChange}>
+                            </lightning-combobox>
+                            <template if:true={isEditMode}>
+                                <lightning-combobox
+                                    label="Status"
+                                    value={taskForm.status}
+                                    options={statusPickOptions}
+                                    data-field="status"
+                                    onchange={handleFormChange}>
+                                </lightning-combobox>
+                                <lightning-input
+                                    type="number"
+                                    label="Completion (%)"
+                                    min="0"
+                                    max="100"
+                                    value={taskForm.completion}
+                                    data-field="completion"
+                                    onchange={handleFormChange}>
+                                </lightning-input>
+                            </template>
+                            <lightning-input
+                                type="date"
+                                label="Start Date"
+                                value={taskForm.startDate}
+                                data-field="startDate"
+                                onchange={handleFormChange}>
+                            </lightning-input>
+                            <lightning-input
+                                type="date"
+                                label="Due Date"
+                                value={taskForm.dueDate}
+                                data-field="dueDate"
+                                onchange={handleFormChange}>
+                            </lightning-input>
+                        </div>
+                        <p class="skt-note">Note: Project_Task__c does not have a Description custom field in existing Salesforce metadata.</p>
+                    </div>
+                    <div class="skt-modal-foot">
+                        <button class="skt-btn-row" onclick={closeFormModal}>Cancel</button>
+                        <button class="skt-btn-primary" disabled={isSaving} onclick={handleSaveTask}>{saveLabel}</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- DELETE CONFIRM MODAL -->
+        <template if:true={isDeleteModalOpen}>
+            <div class="skt-backdrop" onclick={cancelDelete}>
+                <div class="skt-modal skt-modal-sm" onclick={stopProp}>
+                    <div class="skt-modal-body">
+                        <h3 class="skt-del-title">Delete Project Task?</h3>
+                        <p class="skt-del-copy">Are you sure you want to delete <strong>{pendingDeleteName}</strong>? This cannot be undone.</p>
+                    </div>
+                    <div class="skt-modal-foot">
+                        <button class="skt-btn-row" onclick={cancelDelete}>Cancel</button>
+                        <button class="skt-btn-danger-solid" onclick={confirmDelete}>Yes, Delete</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

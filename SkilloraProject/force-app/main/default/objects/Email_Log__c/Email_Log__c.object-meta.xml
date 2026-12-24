@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Audit log for all Skillora automated email notifications and delivery failures.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableLicensing>false</enableLicensing>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <externalSharingModel>Private</externalSharingModel>
+    <label>Email Log</label>
+    <nameField>
+        <displayFormat>EL-{00000}</displayFormat>
+        <label>Email Log Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Email Logs</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

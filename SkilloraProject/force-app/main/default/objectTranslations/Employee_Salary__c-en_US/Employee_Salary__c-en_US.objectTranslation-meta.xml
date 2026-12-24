@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Employee Salary</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Employee Salaries</value>
+    </caseValues>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Salary range cannot exceed $20,000. --></errorMessage>
+        <name>Salary_Range_Limit</name>
+    </validationRules>
+</CustomObjectTranslation>

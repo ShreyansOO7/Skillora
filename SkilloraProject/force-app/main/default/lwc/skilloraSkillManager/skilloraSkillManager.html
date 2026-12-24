@@ -1,0 +1,242 @@
+<template>
+    <div class="skm-shell">
+        <!-- Header Banner -->
+        <section class="skm-hero">
+            <div>
+                <p class="skm-eyebrow">TECHNICAL TAXONOMY</p>
+                <h1>Skills Management</h1>
+                <p class="skm-subtitle">Manage Skillora's verified skill catalog with duplicate protection, usage analytics, and safe deletion.</p>
+            </div>
+            <div class="skm-hero-actions">
+                <button class="skm-btn-primary" onclick={openCreateModal}>
+                    <lightning-icon icon-name="utility:add" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>Add Skill</span>
+                </button>
+                <button class="skm-btn-glass" onclick={handleRefresh} title="Refresh">
+                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                </button>
+            </div>
+        </section>
+
+        <!-- KPI Strip -->
+        <section class="skm-kpi-grid">
+            <div class="skm-kpi-card skm-border-indigo">
+                <span class="skm-kpi-label">Total Skills</span>
+                <strong class="skm-kpi-value">{totalCount}</strong>
+            </div>
+            <div class="skm-kpi-card skm-border-emerald">
+                <span class="skm-kpi-label">Active</span>
+                <strong class="skm-kpi-value">{activeCount}</strong>
+            </div>
+            <div class="skm-kpi-card skm-border-slate">
+                <span class="skm-kpi-label">Inactive</span>
+                <strong class="skm-kpi-value">{inactiveCount}</strong>
+            </div>
+            <div class="skm-kpi-card skm-border-blue">
+                <span class="skm-kpi-label">Categories</span>
+                <strong class="skm-kpi-value">{categoryCount}</strong>
+            </div>
+            <div class="skm-kpi-card skm-border-violet">
+                <span class="skm-kpi-label">Developer Links</span>
+                <strong class="skm-kpi-value">{totalDevLinks}</strong>
+            </div>
+            <div class="skm-kpi-card skm-border-amber">
+                <span class="skm-kpi-label">Project Links</span>
+                <strong class="skm-kpi-value">{totalProjLinks}</strong>
+            </div>
+        </section>
+
+        <!-- Filter Bar -->
+        <section class="skm-card skm-filters">
+            <lightning-input
+                type="search"
+                variant="label-hidden"
+                placeholder="Search skill name, category, or description..."
+                value={searchKey}
+                onchange={handleSearch}
+                class="skm-search">
+            </lightning-input>
+            <lightning-combobox
+                variant="label-hidden"
+                value={selectedCategory}
+                options={categoryFilterOptions}
+                onchange={handleCategoryFilter}
+                class="skm-select">
+            </lightning-combobox>
+            <lightning-combobox
+                variant="label-hidden"
+                value={selectedStatus}
+                options={statusFilterOptions}
+                onchange={handleStatusFilter}
+                class="skm-select">
+            </lightning-combobox>
+            <template if:true={hasActiveFilters}>
+                <button class="skm-btn-ghost" onclick={clearFilters}>Clear</button>
+            </template>
+        </section>
+
+        <!-- Error Banner -->
+        <template if:true={errorMessage}>
+            <div class="skm-error">{errorMessage}</div>
+        </template>
+
+        <!-- Table Card -->
+        <section class="skm-card skm-table-card">
+            <template if:true={isLoading}>
+                <div class="skm-loading">
+                    <lightning-spinner alternative-text="Loading Skills" size="small"></lightning-spinner>
+                    <span>Loading skills catalog...</span>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:true={hasSkills}>
+                    <div class="skm-table-scroll">
+                        <table class="skm-table">
+                            <thead>
+                                <tr>
+                                    <th>Skill Name</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th class="skm-center">Developers</th>
+                                    <th class="skm-center">Available</th>
+                                    <th class="skm-center">Projects</th>
+                                    <th>Status</th>
+                                    <th class="skm-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={pagedSkills} for:item="sk">
+                                    <tr key={sk.id}>
+                                        <td>
+                                            <button class="skm-name-link" data-id={sk.id} onclick={handleOpenRecord}>{sk.name}</button>
+                                        </td>
+                                        <td><span class="skm-cat-pill">{sk.category}</span></td>
+                                        <td class="skm-desc-cell">{sk.descriptionDisplay}</td>
+                                        <td class="skm-center"><strong class="skm-num">{sk.developerCount}</strong></td>
+                                        <td class="skm-center"><span class="skm-avail-chip">{sk.availableDeveloperCount}</span></td>
+                                        <td class="skm-center"><strong class="skm-num-blue">{sk.projectCount}</strong></td>
+                                        <td><span class={sk.statusClass}>{sk.status}</span></td>
+                                        <td class="skm-right skm-actions-cell">
+                                            <button class="skm-btn-sm" data-id={sk.id} onclick={openEditModal}>Edit</button>
+                                            <button class={sk.deleteBtnClass} data-id={sk.id} onclick={askDelete}>{sk.canDeleteLabel}</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <template if:true={showPagination}>
+                        <div class="skm-pagination">
+                            <span class="skm-page-info">{pageInfo}</span>
+                            <div class="skm-page-btns">
+                                <button class="skm-btn-sm" disabled={isFirstPage} onclick={prevPage}>Previous</button>
+                                <button class="skm-btn-sm" disabled={isLastPage} onclick={nextPage}>Next</button>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+
+                <template if:false={hasSkills}>
+                    <div class="skm-empty">
+                        <lightning-icon icon-name="utility:knowledge_base" size="medium"></lightning-icon>
+                        <h3>No matching skills found</h3>
+                        <p>Adjust your filters or add a new technical skill to the catalog.</p>
+                        <button class="skm-btn-primary" onclick={openCreateModal}>Add First Skill</button>
+                    </div>
+                </template>
+            </template>
+        </section>
+
+        <!-- Create / Edit Modal -->
+        <template if:true={isFormOpen}>
+            <div class="skm-backdrop" onclick={closeFormModal}>
+                <div class="skm-modal" onclick={stopProp}>
+                    <header class="skm-modal-header">
+                        <div>
+                            <p class="skm-eyebrow">{formEyebrow}</p>
+                            <h2>{formTitle}</h2>
+                        </div>
+                        <button class="skm-close-btn" onclick={closeFormModal}>×</button>
+                    </header>
+                    <div class="skm-modal-body">
+                        <lightning-input
+                            label="Skill Name"
+                            required
+                            value={form.name}
+                            data-field="name"
+                            onchange={handleFormChange}
+                            placeholder="e.g., Salesforce LWC, Python, Docker">
+                        </lightning-input>
+                        <div class="skm-two-col">
+                            <lightning-combobox
+                                label="Category"
+                                value={form.category}
+                                options={categoryFormOptions}
+                                data-field="category"
+                                onchange={handleFormChange}>
+                            </lightning-combobox>
+                            <lightning-combobox
+                                label="Status"
+                                value={form.status}
+                                options={statusFormOptions}
+                                data-field="status"
+                                onchange={handleFormChange}>
+                            </lightning-combobox>
+                        </div>
+                        <lightning-textarea
+                            label="Description"
+                            value={form.description}
+                            data-field="description"
+                            onchange={handleFormChange}
+                            placeholder="Brief description of this skill domain...">
+                        </lightning-textarea>
+                    </div>
+                    <footer class="skm-modal-footer">
+                        <button class="skm-btn-ghost" onclick={closeFormModal}>Cancel</button>
+                        <button class="skm-btn-primary" disabled={isSaving} onclick={handleSave}>{saveLabel}</button>
+                    </footer>
+                </div>
+            </div>
+        </template>
+
+        <!-- Safe Delete Modal -->
+        <template if:true={isDeleteOpen}>
+            <div class="skm-backdrop" onclick={closeDeleteModal}>
+                <div class="skm-modal skm-modal-sm" onclick={stopProp}>
+                    <header class="skm-modal-header">
+                        <div>
+                            <p class="skm-eyebrow">SAFE DELETE CHECK</p>
+                            <h2>Remove "{pendingSkill.name}"?</h2>
+                        </div>
+                        <button class="skm-close-btn" onclick={closeDeleteModal}>×</button>
+                    </header>
+                    <div class="skm-modal-body">
+                        <template if:true={pendingSkill.canDelete}>
+                            <p class="skm-confirm-text">
+                                This skill has <strong>0 developer links</strong> and <strong>0 project links</strong>. It is safe to permanently delete.
+                            </p>
+                        </template>
+                        <template if:false={pendingSkill.canDelete}>
+                            <div class="skm-warn-box">
+                                <strong>Deletion Protected!</strong><br/>
+                                Linked to <strong>{pendingSkill.developerCount}</strong> developer(s) and <strong>{pendingSkill.projectCount}</strong> project requirement(s).
+                                Deleting is blocked to preserve referential integrity. You can mark it <strong>Inactive</strong> instead.
+                            </div>
+                        </template>
+                    </div>
+                    <footer class="skm-modal-footer">
+                        <button class="skm-btn-ghost" onclick={closeDeleteModal}>Cancel</button>
+                        <template if:true={pendingSkill.canDelete}>
+                            <button class="skm-btn-danger" onclick={confirmDelete}>Delete Permanently</button>
+                        </template>
+                        <template if:false={pendingSkill.canDelete}>
+                            <button class="skm-btn-primary" onclick={deactivateInstead}>Set Inactive Instead</button>
+                        </template>
+                    </footer>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

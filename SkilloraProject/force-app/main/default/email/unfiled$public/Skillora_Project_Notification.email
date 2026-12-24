@@ -1,0 +1,22 @@
+Hello {{DEVELOPER_NAME}},
+
+A new project matching your skills and availability is now open on Skillora!
+
+Project Details:
+- Project Name: {{PROJECT_NAME}}
+- Description: {{PROJECT_DESCRIPTION}}
+- Category: {{PROJECT_CATEGORY}}
+- Required Skills: {{REQUIRED_SKILLS}}
+- Required Team Size: {{TEAM_SIZE}}
+- Deadline: {{PROJECT_DEADLINE}}
+- Your Match Score: {{MATCH_SCORE}}%
+
+How to Apply:
+1. Log in to Skillora and open the Projects tab.
+2. Open "{{PROJECT_NAME}}" and launch Workspace -> Skill Matching.
+3. Submit your application early to maximize your priority.
+
+Note: Team allocation follows the First-Come, First-Served (FCFS) policy among eligible applicants.
+
+Best regards,
+Skillora Platform Team

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Closed_Position_Validation</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+Position__r.Position_closed__c,
+ISPICKVAL(Status__c,&quot;Applied&quot;)
+)</errorConditionFormula>
+    <errorDisplayField>Position__c</errorDisplayField>
+    <errorMessage>This job opening is closed. Applications are not allowed.</errorMessage>
+</ValidationRule>

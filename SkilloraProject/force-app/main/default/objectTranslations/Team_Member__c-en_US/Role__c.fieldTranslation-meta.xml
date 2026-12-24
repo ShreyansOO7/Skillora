@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Role --></label>
+    <name>Role__c</name>
+    <picklistValues>
+        <masterLabel>AI/ML Engineer</masterLabel>
+        <translation><!-- AI/ML Engineer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Backend Developer</masterLabel>
+        <translation><!-- Backend Developer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Database Developer</masterLabel>
+        <translation><!-- Database Developer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>DevOps Engineer</masterLabel>
+        <translation><!-- DevOps Engineer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Frontend Developer</masterLabel>
+        <translation><!-- Frontend Developer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other</masterLabel>
+        <translation><!-- Other --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Team Lead</masterLabel>
+        <translation><!-- Team Lead --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Tester</masterLabel>
+        <translation><!-- Tester --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>UI/UX Designer</masterLabel>
+        <translation><!-- UI/UX Designer --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

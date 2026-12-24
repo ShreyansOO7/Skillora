@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Confirmation email sent when a developer submits a project application.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Skillora Application Submitted</name>
+    <style>none</style>
+    <subject>Skillora - Application Received for {{PROJECT_NAME}} ({{APPLICATION_NAME}})</subject>
+    <type>text</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

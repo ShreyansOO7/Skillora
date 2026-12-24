@@ -1,0 +1,173 @@
+<template>
+    <div class="sm-shell">
+
+        <!-- HERO HEADER -->
+        <header class="sm-header sm-animate-in">
+            <div>
+                <span class="sm-eyebrow">SKILLORA WORKSPACE • TEAM MEMBERS</span>
+                <h1>Team Members Directory</h1>
+                <p>Complete roster connecting Project → Team → Team Members → Developer with roles, emails, match scores, and membership status.</p>
+            </div>
+            <div class="sm-header-actions">
+                <button class="sm-btn-icon-glass" title="Refresh members" onclick={handleRefresh}>
+                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                </button>
+                <button class="sm-btn-glass" onclick={handleOpenStandardList}>
+                    <lightning-icon icon-name="utility:open" size="xx-small" variant="inverse"></lightning-icon>
+                    <span>Standard List</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI STRIP -->
+        <section class="sm-stats-row sm-animate-in sm-delay-1">
+            <div class="sm-stat-pill" data-status="All" onclick={handleQuickStatus}>
+                <span class="sm-stat-num">{totalCount}</span>
+                <span class="sm-stat-lbl">Total Records</span>
+            </div>
+            <div class="sm-stat-pill sm-pill-emerald" data-status="Active" onclick={handleQuickStatus}>
+                <span class="sm-stat-num">{activeCount}</span>
+                <span class="sm-stat-lbl">Active</span>
+            </div>
+            <div class="sm-stat-pill sm-pill-blue" data-status="Invited" onclick={handleQuickStatus}>
+                <span class="sm-stat-num">{invitedCount}</span>
+                <span class="sm-stat-lbl">Invited</span>
+            </div>
+            <div class="sm-stat-pill sm-pill-rose" data-status="Removed" onclick={handleQuickStatus}>
+                <span class="sm-stat-num">{removedCount}</span>
+                <span class="sm-stat-lbl">Removed</span>
+            </div>
+            <div class="sm-stat-pill sm-pill-indigo">
+                <span class="sm-stat-num">{avgScore}%</span>
+                <span class="sm-stat-lbl">Avg Match Score</span>
+            </div>
+        </section>
+
+        <!-- TOOLBAR -->
+        <section class="sm-toolbar sm-animate-in sm-delay-1">
+            <lightning-input
+                type="search"
+                label="Search Team Members"
+                variant="label-hidden"
+                placeholder="Search by developer name, ID, email, team, or project..."
+                value={searchKey}
+                onchange={handleSearch}>
+            </lightning-input>
+            <lightning-combobox
+                label="Status"
+                variant="label-hidden"
+                value={selectedStatus}
+                options={statusOptions}
+                onchange={handleStatusChange}>
+            </lightning-combobox>
+            <lightning-combobox
+                label="Role"
+                variant="label-hidden"
+                value={selectedRole}
+                options={roleOptions}
+                onchange={handleRoleChange}>
+            </lightning-combobox>
+            <template if:true={hasActiveFilters}>
+                <button class="sm-clear-btn" onclick={clearFilters}>Clear</button>
+            </template>
+        </section>
+
+        <template if:true={errorMessage}>
+            <div class="sm-error-box">
+                <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                <span>{errorMessage}</span>
+                <button class="sm-btn-row" onclick={handleRefresh}>Retry</button>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="sm-loading">
+                <lightning-spinner alternative-text="Loading team members" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={hasFilteredMembers}>
+                <div class="sm-table-card">
+                    <div class="sm-table-scroll">
+                        <table class="sm-table">
+                            <thead>
+                                <tr>
+                                    <th>Developer Name</th>
+                                    <th>Developer ID</th>
+                                    <th>Email</th>
+                                    <th>Team Name</th>
+                                    <th>Project Name</th>
+                                    <th>Role</th>
+                                    <th>Match Score</th>
+                                    <th>Joined Date</th>
+                                    <th>Status</th>
+                                    <th class="sm-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={filteredMembers} for:item="m">
+                                    <tr key={m.id} class="sm-row">
+                                        <td>
+                                            <button class="sm-link" data-id={m.developerId} data-object="Developer__c" onclick={handleOpenRecord}>
+                                                {m.developerNameDisplay}
+                                            </button>
+                                            <span class="sm-sub">{m.memberName}</span>
+                                        </td>
+                                        <td><span class="sm-code-chip">{m.developerCodeDisplay}</span></td>
+                                        <td>{m.developerEmailDisplay}</td>
+                                        <td>
+                                            <button class="sm-link" data-id={m.teamId} data-object="Team__c" onclick={handleOpenRecord}>
+                                                {m.teamNameDisplay}
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <button class="sm-link" data-id={m.projectId} data-object="Project__c" onclick={handleOpenRecord}>
+                                                {m.projectNameDisplay}
+                                            </button>
+                                        </td>
+                                        <td>{m.roleDisplay}</td>
+                                        <td class="sm-num"><strong>{m.scoreDisplay}</strong></td>
+                                        <td class="sm-num">{m.joinDateDisplay}</td>
+                                        <td><span class={m.statusClass}>{m.status}</span></td>
+                                        <td class="sm-right">
+                                            <div class="sm-actions">
+                                                <button class="sm-btn-row" data-id={m.id} data-object="Team_Member__c" onclick={handleOpenRecord}>View</button>
+                                                <template if:true={m.canRemove}>
+                                                    <button class="sm-btn-row sm-btn-danger" data-id={m.id} data-name={m.developerNameDisplay} onclick={askRemoveMember}>Remove</button>
+                                                </template>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+
+            <template if:false={hasFilteredMembers}>
+                <div class="sm-empty">
+                    <lightning-icon icon-name="utility:people" size="medium"></lightning-icon>
+                    <h2>No team members found</h2>
+                    <p>Team members are created automatically when developers are allocated to projects.</p>
+                </div>
+            </template>
+        </template>
+
+        <!-- REMOVE CONFIRM MODAL -->
+        <template if:true={isConfirmOpen}>
+            <div class="sm-backdrop" onclick={cancelRemove}>
+                <div class="sm-modal" onclick={stopProp}>
+                    <h3>Remove Team Member?</h3>
+                    <p>Mark <strong>{pendingRemoveName}</strong> as <strong>Removed</strong>? Their developer availability will be refreshed automatically.</p>
+                    <div class="sm-modal-foot">
+                        <button class="sm-btn-row" onclick={cancelRemove}>Cancel</button>
+                        <button class="sm-btn-danger-solid" onclick={confirmRemove}>Yes, Remove</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>
