@@ -1,28 +1,42 @@
 <template>
     <div class="sas-layout">
+        <!-- Global dismiss overlay for mobile drawer & popovers -->
+        <template if:true={hasAnyOverlay}>
+            <div class="sas-overlay" onclick={closeAllPopovers}></div>
+        </template>
+
         <!-- Sidebar Navigation -->
         <aside class={sidebarClass}>
             <div class="sas-brand">
-                <div class="sas-brand-logo"><img src={skilloraLogo} alt="Skillora" /></div>
-                <div>
+                <div class="sas-brand-logo">
+                    <img src={skilloraLogo} alt="Skillora" />
+                </div>
+                <div class="sas-brand-copy">
                     <strong>Skillora</strong>
                     <span>{roleBadge}</span>
                 </div>
             </div>
 
             <template if:true={isAdmin}>
-                <div class="sas-mode-switch">
+                <div class="sas-mode-switch" role="tablist" aria-label="Workspace mode">
                     <button class={adminSwitchClass} onclick={switchModeAdmin}>Admin</button>
                     <button class={devSwitchClass} onclick={switchModeDev}>Developer</button>
                 </div>
             </template>
 
-            <nav class="sas-nav">
-                <template for:each={navItems} for:item="item">
-                    <button key={item.id} class={item.btnClass} data-id={item.id} onclick={handleNavClick}>
-                        <lightning-icon icon-name={item.icon} size="xx-small" variant="inverse"></lightning-icon>
-                        <span>{item.label}</span>
-                    </button>
+            <nav class="sas-nav" aria-label="Main navigation">
+                <template for:each={navGroups} for:item="grp">
+                    <div key={grp.label} class="sas-nav-group">
+                        <p class="sas-nav-section">{grp.label}</p>
+                        <template for:each={grp.items} for:item="item">
+                            <button key={item.id} class={item.btnClass} data-id={item.id} onclick={handleNavClick}>
+                                <span class="sas-nav-icon">
+                                    <lightning-icon icon-name={item.icon} size="xx-small" variant="inverse"></lightning-icon>
+                                </span>
+                                <span class="sas-nav-label">{item.label}</span>
+                            </button>
+                        </template>
+                    </div>
                 </template>
             </nav>
 
@@ -30,30 +44,135 @@
                 <div class="sas-user-avatar">{userInitials}</div>
                 <div class="sas-user-meta">
                     <strong title={userName}>{userName}</strong>
-                    <span>{profileName}</span>
+                    <span title={profileName}>{profileName}</span>
                 </div>
             </div>
         </aside>
 
-        <!-- Main Workspace -->
+        <!-- Main Column -->
         <div class="sas-main">
-            <!-- Top Navigation Bar -->
+            <!-- Aligned Top Navigation Bar -->
             <header class="sas-topbar">
                 <div class="sas-top-left">
-                    <button class="sas-menu-btn" onclick={toggleMobileMenu} title="Toggle Menu">☰</button>
-                    <div>
+                    <button class="sas-menu-btn" onclick={toggleMobileMenu} title="Open navigation" aria-label="Toggle Menu">
+                        <lightning-icon icon-name="utility:rows" size="xx-small"></lightning-icon>
+                    </button>
+                    <div class="sas-top-titles">
                         <span class="sas-crumb">Skillora / {roleBadge}</span>
                         <h1>{currentPageLabel}</h1>
                     </div>
                 </div>
+
+                <!-- Global Search -->
+                <div class="sas-top-search">
+                    <div class="sas-search-wrap">
+                        <lightning-icon icon-name="utility:search" size="xx-small" class="sas-search-icon"></lightning-icon>
+                        <input
+                            type="search"
+                            class="sas-search-input"
+                            placeholder="Search projects, developers, applications..."
+                            value={globalSearch}
+                            oninput={handleGlobalSearchInput}
+                            onfocus={handleGlobalSearchFocus}
+                        />
+                        <template if:true={globalSearch}>
+                            <button class="sas-search-clear" onclick={clearGlobalSearch} title="Clear">×</button>
+                        </template>
+                    </div>
+
+                    <template if:true={showSearchDropdown}>
+                        <div class="sas-popover sas-search-drop">
+                            <template if:true={hasSearchResults}>
+                                <template for:each={globalSearchResults} for:item="res">
+                                    <button
+                                        key={res.id}
+                                        class="sas-pop-row"
+                                        data-id={res.id}
+                                        data-object={res.objectApiName}
+                                        onclick={openRecord}>
+                                        <span class="sas-pop-icon">
+                                            <lightning-icon icon-name={res.icon} size="xx-small"></lightning-icon>
+                                        </span>
+                                        <span class="sas-pop-copy">
+                                            <strong>{res.title}</strong>
+                                            <span>{res.meta}</span>
+                                        </span>
+                                    </button>
+                                </template>
+                            </template>
+                            <template if:false={hasSearchResults}>
+                                <div class="sas-pop-empty">No matching Skillora records found.</div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Header Right Controls -->
                 <div class="sas-top-right">
-                    <button class="sas-top-btn" onclick={openAiChat}>
-                        <lightning-icon icon-name="utility:sparkle" size="xx-small"></lightning-icon>
-                        <span>AI Assistant</span>
-                    </button>
-                    <button class="sas-top-btn sas-top-icon" onclick={handleRefreshCurrent} title="Refresh Data">
+                    <!-- Notifications Bell -->
+                    <div class="sas-rel">
+                        <button class="sas-icon-btn" onclick={toggleNotif} title="Notifications" aria-label="Notifications">
+                            <lightning-icon icon-name="utility:notification" size="xx-small"></lightning-icon>
+                            <template if:true={hasNotifBadge}>
+                                <span class="sas-notif-badge">{notifBadgeCount}</span>
+                            </template>
+                        </button>
+                        <template if:true={isNotifOpen}>
+                            <div class="sas-popover sas-notif-drop">
+                                <div class="sas-pop-head">
+                                    <strong>Notifications</strong>
+                                    <button class="sas-pop-link" onclick={goEmailLogsFromMenu}>Email Logs</button>
+                                </div>
+                                <template if:true={hasHeaderNotifications}>
+                                    <template for:each={headerNotifications} for:item="n">
+                                        <button
+                                            key={n.id}
+                                            class="sas-pop-row"
+                                            data-id={n.id}
+                                            data-object={n.objectApiName}
+                                            onclick={openRecord}>
+                                            <span class={n.toneClass}></span>
+                                            <span class="sas-pop-copy">
+                                                <strong>{n.title}</strong>
+                                                <span>{n.sub}</span>
+                                            </span>
+                                        </button>
+                                    </template>
+                                </template>
+                                <template if:false={hasHeaderNotifications}>
+                                    <div class="sas-pop-empty">All caught up! No pending alerts.</div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Refresh Button -->
+                    <button class="sas-icon-btn" onclick={handleRefreshCurrent} title="Refresh Data" aria-label="Refresh">
                         <lightning-icon icon-name="utility:refresh" size="xx-small"></lightning-icon>
                     </button>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="sas-rel">
+                        <button class="sas-profile-btn" onclick={toggleProfileMenu} aria-label="User menu">
+                            <span class="sas-top-avatar">{userInitials}</span>
+                            <span class="sas-profile-name">{userName}</span>
+                            <lightning-icon icon-name="utility:chevrondown" size="xx-small"></lightning-icon>
+                        </button>
+                        <template if:true={isProfileMenuOpen}>
+                            <div class="sas-popover sas-profile-drop">
+                                <div class="sas-profile-card">
+                                    <strong>{userName}</strong>
+                                    <span>{profileName}</span>
+                                </div>
+                                <template if:true={isAdmin}>
+                                    <button class="sas-menu-item" onclick={switchModeAdmin}>Switch to Admin Console</button>
+                                    <button class="sas-menu-item" onclick={switchModeDev}>Switch to Developer Portal</button>
+                                </template>
+                                <button class="sas-menu-item" onclick={goReportsFromMenu}>Reports &amp; Dashboards</button>
+                                <button class="sas-menu-item" onclick={goSettingsFromMenu}>Workspace Settings</button>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </header>
 
@@ -283,23 +402,21 @@
                     </div>
                 </template>
 
-                <!-- Settings & AI Configuration -->
+                <!-- Settings & Platform Health -->
                 <template if:true={isViewSettings}>
                     <div class="sas-page">
                         <template if:true={settingsData}>
                             <div class="sas-two-col">
                                 <article class="sas-card">
-                                    <h2>Skillora AI Assistant Configuration</h2>
-                                    <p class="sas-muted">{settingsData.aiConfig.note}</p>
-                                    <div class="sas-kv"><span>Active Mode</span><strong>{settingsData.aiConfig.activeMode}</strong></div>
-                                    <div class="sas-kv"><span>Agentforce / Einstein</span><strong>Not Provisioned (Dev Ed)</strong></div>
-                                    <div class="sas-kv"><span>External Named Credential</span><strong>{settingsData.aiConfig.namedCredentialName}</strong></div>
-                                    <p class="sas-hint">To connect an external LLM later: create a Salesforce Named Credential (storing keys securely outside code), then update <code>Skillora_AI_Setting__mdt.Default</code>.</p>
-                                </article>
-                                <article class="sas-card">
-                                    <h2>Org &amp; Automation Health</h2>
+                                    <h2>Workspace &amp; Access Overview</h2>
+                                    <p class="sas-muted">Active Salesforce environment and role permissions for your current Skillora session.</p>
                                     <div class="sas-kv"><span>Organization</span><strong>{settingsData.orgName}</strong></div>
                                     <div class="sas-kv"><span>Signed In As</span><strong>{settingsData.userName}</strong></div>
+                                    <div class="sas-kv"><span>Workspace Mode</span><strong>{roleBadge}</strong></div>
+                                    <div class="sas-kv"><span>Profile</span><strong>{profileName}</strong></div>
+                                </article>
+                                <article class="sas-card">
+                                    <h2>Automation &amp; Email Health</h2>
                                     <div class="sas-kv"><span>Daily SingleEmail Quota</span><strong>{settingsData.emailQuotaUsed} / {settingsData.emailQuotaLimit}</strong></div>
                                     <div class="sas-bar-track"><div class="sas-bar-fill" style={emailQuotaBarStyle}></div></div>
                                     <h3 class="sas-sub-h">Scheduled Apex Jobs</h3>
@@ -313,12 +430,5 @@
                 </template>
             </main>
         </div>
-
-        <!-- Persistent Floating Skillora AI Assistant -->
-        <c-skillora-ai-assistant
-            context-page={currentPageLabel}
-            is-admin-view={isAdminMode}
-            developer-id={linkedDeveloperId}>
-        </c-skillora-ai-assistant>
     </div>
 </template>

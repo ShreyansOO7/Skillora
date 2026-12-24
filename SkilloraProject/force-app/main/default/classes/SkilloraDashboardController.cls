@@ -259,7 +259,6 @@ public with sharing class SkilloraDashboardController {
             jr.nextFireTime = ct.NextFireTime != null ? ct.NextFireTime.format('yyyy-MM-dd HH:mm') : '—';
             s.scheduledJobs.add(jr);
         }
-        s.aiConfig = SkilloraAiAssistantController.getAiConfigurationStatus();
         return s;
     }
 
@@ -804,6 +803,5 @@ public with sharing class SkilloraDashboardController {
         @AuraEnabled public Integer emailQuotaUsed;
         @AuraEnabled public Integer emailQuotaLimit;
         @AuraEnabled public List<ScheduledJobRow> scheduledJobs;
-        @AuraEnabled public SkilloraAiAssistantController.AiConfigStatus aiConfig;
     }
 }

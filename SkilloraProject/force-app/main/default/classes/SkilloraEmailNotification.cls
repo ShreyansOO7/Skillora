@@ -1,6 +1,6 @@
 public with sharing class SkilloraEmailNotification {
 
-    public static final String ADMIN_EMAIL = 'sshreyans75@gmail.com';
+    public static final String ADMIN_EMAIL = System.Label.Skillora_Admin_Email;
 
     // Template DeveloperNames
     public static final String TPL_DEV_WELCOME        = 'Skillora_Developer_Welcome';

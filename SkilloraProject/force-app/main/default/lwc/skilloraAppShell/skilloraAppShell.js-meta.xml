@@ -3,7 +3,7 @@
     <apiVersion>65.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Skillora App Shell</masterLabel>
-    <description>Unified Skillora SaaS workspace with sidebar navigation, Admin/Developer portal switcher, and Skillora AI Assistant.</description>
+    <description>Unified Skillora SaaS workspace with sidebar navigation and Admin/Developer portal switcher.</description>
     <targets>
         <target>lightning__AppPage</target>
         <target>lightning__HomePage</target>

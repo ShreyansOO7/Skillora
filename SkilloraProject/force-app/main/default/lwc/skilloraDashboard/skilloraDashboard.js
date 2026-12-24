@@ -229,6 +229,10 @@ export default class SkilloraDashboard extends NavigationMixin(LightningElement)
     get hasApps() { return this.recentApplications.length > 0; }
     get hasTeams() { return this.teamAllocations.length > 0; }
     get hasAppBreakdown() { return this.applicationStatusBreakdown.length > 0; }
+    get hasRecentProjects() { return this.recentProjects.length > 0; }
+    get todayLabel() {
+        return new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
 
     getInitials(name) {
         if (!name) return 'DV';

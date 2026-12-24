@@ -68,4 +68,36 @@ private class SkilloraDeveloperTriggerTest {
         ];
         System.assertEquals(0, devWelcomeLogs.size(), 'No welcome email should be attempted when email is blank.');
     }
+
+    @IsTest
+    static void testAdminEmailLabelAndInvalidEmailSkipped() {
+        SkilloraTestDataFactory.resetAllHandlerStates();
+
+        System.assert(String.isNotBlank(SkilloraEmailNotification.ADMIN_EMAIL), 'Admin email Custom Label must be configured.');
+        SkilloraEmailNotification.EmailRequest adminReq = SkilloraEmailNotification.buildAdminRequest(
+            'Audit Test', null, 'Test Subject', 'Test Body'
+        );
+        System.assertEquals(SkilloraEmailNotification.ADMIN_EMAIL, adminReq.recipientEmail);
+        System.assertEquals('TBD', SkilloraEmailNotification.formatDate(null));
+        System.assertNotEquals('TBD', SkilloraEmailNotification.formatDate(Date.today()));
+        System.assertEquals('', SkilloraEmailNotification.safeStr(null));
+
+        SkilloraEmailNotification.EmailRequest badReq = new SkilloraEmailNotification.EmailRequest(
+            'not-an-email', null, 'Invalid Format Test', null, new Map<String, String>{ 'NAME' => 'Tester' }
+        );
+        badReq.fallbackSubject = 'Hello {{NAME}}';
+        badReq.fallbackBody = 'Body {{NAME}}';
+
+        Test.startTest();
+        SkilloraEmailNotification.sendBulk(new List<SkilloraEmailNotification.EmailRequest>{ badReq });
+        Test.stopTest();
+
+        List<Email_Log__c> skippedLogs = [
+            SELECT Status__c, Error_Message__c
+            FROM Email_Log__c
+            WHERE Email_Type__c = 'Invalid Format Test'
+        ];
+        System.assertEquals(1, skippedLogs.size(), 'Invalid email should be logged as Skipped.');
+        System.assertEquals('Skipped', skippedLogs[0].Status__c);
+    }
 }

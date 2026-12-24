@@ -14,12 +14,22 @@
         <name>CustomObject</name>
     </types>
     <types>
+        <members>Skillora_Admin_Email</members>
+        <name>CustomLabel</name>
+    </types>
+    <types>
         <members>SkilloraAllocationTest</members>
         <members>SkilloraApplicationController</members>
         <members>SkilloraApplicationHandler</members>
+        <members>SkilloraAvailabilityBatch</members>
+        <members>SkilloraAvailabilityScheduler</members>
         <members>SkilloraAvailabilitySchedulerTest</members>
+        <members>SkilloraAvailabilityService</members>
         <members>SkilloraControllersTest</members>
         <members>SkilloraDashboardController</members>
+        <members>SkilloraDeveloperPortalController</members>
+        <members>SkilloraDeveloperPortalTest</members>
+        <members>SkilloraDeveloperSkillController</members>
         <members>SkilloraDeveloperTriggerHandler</members>
         <members>SkilloraDeveloperTriggerTest</members>
         <members>SkilloraEmailNotification</members>
@@ -30,6 +40,8 @@
         <members>SkilloraProjectController</members>
         <members>SkilloraProjectEmailHandler</members>
         <members>SkilloraProjectTaskSeeder</members>
+        <members>SkilloraSkillController</members>
+        <members>SkilloraSkillControllerTest</members>
         <members>SkilloraTaskController</members>
         <members>SkilloraTeamController</members>
         <members>SkilloraTestDataFactory</members>
@@ -44,8 +56,12 @@
         <name>ApexTrigger</name>
     </types>
     <types>
+        <members>skilloraAppShell</members>
         <members>skilloraDashboard</members>
+        <members>skilloraDeveloperPortal</members>
+        <members>skilloraDeveloperSkillManager</members>
         <members>skilloraProjectList</members>
+        <members>skilloraSkillManager</members>
         <members>skilloraTaskList</members>
         <members>skilloraTeamList</members>
         <members>skilloraTeamMemberList</members>
@@ -87,9 +103,12 @@
         <members>Developer_Skill__c</members>
         <members>Skill__c</members>
         <members>Email_Log__c</members>
+        <members>Skillora_Developer_Portal</members>
+        <members>Skillora_Developer_Skills</members>
         <members>Skillora_Home</members>
         <members>Skillora_Project_Tasks</members>
         <members>Skillora_Projects</members>
+        <members>Skillora_Skills</members>
         <members>Skillora_Team_Members</members>
         <members>Skillora_Teams</members>
         <name>CustomTab</name>
@@ -136,6 +155,9 @@
     <types>
         <members>Application__c</members>
         <members>Developer__c</members>
+        <members>Project__c</members>
+        <members>Skill__c</members>
+        <members>Team_Member__c</members>
         <name>SharingRules</name>
     </types>
     <types>
@@ -153,5 +175,5 @@
         <members>Skillora_Dashboards/Skillora_Executive_Dashboard</members>
         <name>Dashboard</name>
     </types>
-    <version>67.0</version>
+    <version>65.0</version>
 </Package>

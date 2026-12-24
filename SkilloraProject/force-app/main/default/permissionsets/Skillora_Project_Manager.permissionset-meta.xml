@@ -5,10 +5,6 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
-        <apexClass>SkilloraAiAssistantController</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>SkilloraApplicationController</apexClass>
         <enabled>true</enabled>
     </classAccesses>

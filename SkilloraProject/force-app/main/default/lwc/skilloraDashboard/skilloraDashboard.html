@@ -1,366 +1,589 @@
 <template>
     <div class="sk-shell">
-        <template if:true={isLoading}>
-            <div class="sk-card sk-loading">
-                <lightning-spinner alternative-text="Loading Admin Dashboard" size="small"></lightning-spinner>
-                <span>Loading live Salesforce analytics...</span>
-            </div>
-        </template>
+        <div class="sk-inner">
+            <!-- Loading State -->
+            <template if:true={isLoading}>
+                <div class="sk-card sk-loading">
+                    <lightning-spinner alternative-text="Loading Admin Dashboard" size="small"></lightning-spinner>
+                    <span>Loading live Salesforce analytics...</span>
+                </div>
+            </template>
 
-        <template if:true={error}>
-            <div class="sk-error">
-                <strong>Unable to load Skillora Dashboard</strong> — {errorMessage}
-                <button class="sk-btn-xs" onclick={refreshDashboard}>Retry</button>
-            </div>
-        </template>
-
-        <template if:false={isLoading}>
-            <template if:false={error}>
-                <!-- Hero Banner -->
-                <section class="sk-hero">
-                    <div class="sk-hero-left">
-                        <div class="sk-logo-box">
-                            <img src={skilloraLogo} alt="Skillora" class="sk-logo" />
-                        </div>
-                        <div>
-                            <p class="sk-eyebrow-light">● LIVE SALESFORCE ANALYTICS • ADMIN CONSOLE</p>
-                            <h1>Skillora Executive Dashboard</h1>
-                            <p class="sk-hero-sub">Real-time talent availability, FCFS allocation pipeline, skills intelligence, deadlines, and team utilization.</p>
-                            <div class="sk-hero-btns">
-                                <button class="sk-btn-primary" onclick={handleNewProject}>+ New Project</button>
-                                <button class="sk-btn-glass" onclick={handleNewDeveloper}>+ Add Developer</button>
-                                <button class="sk-btn-glass" onclick={refreshDashboard}>Refresh</button>
-                            </div>
-                        </div>
+            <!-- Error State -->
+            <template if:true={error}>
+                <div class="sk-error">
+                    <div>
+                        <strong>Unable to load Skillora Dashboard</strong>
+                        <span>{errorMessage}</span>
                     </div>
-                    <div class="sk-hero-stats">
-                        <div>
-                            <strong>{availabilityRate}%</strong>
-                            <span>Talent Available</span>
-                        </div>
-                        <div class="sk-vdiv"></div>
-                        <div>
-                            <strong>{allocationRate}%</strong>
-                            <span>Acceptance Rate</span>
-                        </div>
-                    </div>
-                </section>
+                    <button class="sk-btn-retry" onclick={refreshDashboard}>Retry</button>
+                </div>
+            </template>
 
-                <!-- 12-CARD KPI GRID -->
-                <section class="sk-kpi-grid">
-                    <button class="sk-kpi sk-l-indigo" onclick={goDevelopers}>
-                        <span>Total Developers</span><strong>{developerCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-blue" onclick={goDevelopers}>
-                        <span>Active Developers</span><strong>{activeDeveloperCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-emerald" onclick={goDevelopers}>
-                        <span>Available Developers</span><strong>{availableDeveloperCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-violet" onclick={goProjects}>
-                        <span>Total Projects</span><strong>{projectCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-teal" onclick={goProjects}>
-                        <span>Open Projects</span><strong>{openProjectCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-amber" onclick={goProjects}>
-                        <span>Ongoing Projects</span><strong>{ongoingProjectCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-indigo" onclick={goProjects}>
-                        <span>Completed Projects</span><strong>{completedProjectCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-amber" onclick={goApplications}>
-                        <span>Pending Applications</span><strong>{pendingApplicationCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-emerald" onclick={goApplications}>
-                        <span>Accepted Applications</span><strong>{acceptedApplicationCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-rose" onclick={goApplications}>
-                        <span>Rejected Applications</span><strong>{rejectedApplicationCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-teal" onclick={goTeams}>
-                        <span>Total Teams</span><strong>{teamCount}</strong>
-                    </button>
-                    <button class="sk-kpi sk-l-slate" onclick={goTasks}>
-                        <span>Project Tasks</span><strong>{taskCount}</strong>
-                    </button>
-                </section>
-
-                <!-- CHARTS ROW 1: Availability Donut + Project Status Donut -->
-                <section class="sk-two-col">
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">WORKFORCE READINESS</p>
-                                <h2>Developer Availability Chart</h2>
+            <template if:false={isLoading}>
+                <template if:false={error}>
+                    <!-- ROW 0: Compact Welcome Banner -->
+                    <section class="sk-welcome">
+                        <div class="sk-welcome-copy">
+                            <div class="sk-welcome-eyebrow">
+                                <span class="sk-live-dot"></span>
+                                <span>LIVE SALESFORCE DATA • {todayLabel}</span>
                             </div>
-                            <button class="sk-link-btn" onclick={goDevelopers}>View All →</button>
+                            <h2>Welcome to Skillora Command Center</h2>
+                            <p>Monitor developer availability, skill matching, FCFS allocations, deadlines, and team delivery from one workspace.</p>
+                            <div class="sk-welcome-actions">
+                                <button class="sk-btn-primary" onclick={handleNewProject}>
+                                    <lightning-icon icon-name="utility:add" size="xx-small" variant="inverse"></lightning-icon>
+                                    <span>New Project</span>
+                                </button>
+                                <button class="sk-btn-glass" onclick={handleNewDeveloper}>
+                                    <lightning-icon icon-name="utility:adduser" size="xx-small" variant="inverse"></lightning-icon>
+                                    <span>Add Developer</span>
+                                </button>
+                                <button class="sk-btn-glass" onclick={refreshDashboard}>
+                                    <lightning-icon icon-name="utility:refresh" size="xx-small" variant="inverse"></lightning-icon>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="sk-donut-layout">
-                            <div class="sk-donut-wrap">
-                                <svg width="136" height="136" viewBox="0 0 136 136">
-                                    <circle cx="68" cy="68" r="52" fill="none" stroke="#f1f5f9" stroke-width="16"></circle>
-                                    <template if:true={hasAvailDonut}>
-                                        <template for:each={availabilityDonutSegments} for:item="seg">
-                                            <circle
-                                                key={seg.status}
-                                                cx="68" cy="68" r="52" fill="none"
-                                                stroke={seg.color} stroke-width="16"
-                                                stroke-dasharray={seg.dashArray}
-                                                stroke-dashoffset={seg.dashOffset}
-                                                transform="rotate(-90 68 68)">
-                                            </circle>
+
+                        <div class="sk-welcome-stats">
+                            <div class="sk-ws-box">
+                                <strong>{availabilityRate}%</strong>
+                                <span>Talent Available</span>
+                            </div>
+                            <div class="sk-ws-divider"></div>
+                            <div class="sk-ws-box">
+                                <strong>{allocationRate}%</strong>
+                                <span>Acceptance Rate</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ROW 1: Uniform 12-Card KPI Grid (4x3 Desktop/Laptop, 2x6 Tablet, 1-col Mobile) -->
+                    <section class="sk-kpi-grid" aria-label="Dashboard statistics">
+                        <button class="sk-kpi sk-a-indigo" onclick={goDevelopers}>
+                            <span class="sk-kpi-icon sk-ic-indigo">
+                                <lightning-icon icon-name="utility:people" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Total Developers</span>
+                                <strong class="sk-kpi-value">{developerCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-blue" onclick={goDevelopers}>
+                            <span class="sk-kpi-icon sk-ic-blue">
+                                <lightning-icon icon-name="utility:user" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Active Developers</span>
+                                <strong class="sk-kpi-value">{activeDeveloperCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-emerald" onclick={goDevelopers}>
+                            <span class="sk-kpi-icon sk-ic-emerald">
+                                <lightning-icon icon-name="utility:check" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Available</span>
+                                <strong class="sk-kpi-value">{availableDeveloperCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-violet" onclick={goProjects}>
+                            <span class="sk-kpi-icon sk-ic-violet">
+                                <lightning-icon icon-name="utility:work_order_type" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Total Projects</span>
+                                <strong class="sk-kpi-value">{projectCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-teal" onclick={goProjects}>
+                            <span class="sk-kpi-icon sk-ic-teal">
+                                <lightning-icon icon-name="utility:open_folder" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Open Projects</span>
+                                <strong class="sk-kpi-value">{openProjectCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-amber" onclick={goProjects}>
+                            <span class="sk-kpi-icon sk-ic-amber">
+                                <lightning-icon icon-name="utility:spinner" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Ongoing Projects</span>
+                                <strong class="sk-kpi-value">{ongoingProjectCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-indigo" onclick={goProjects}>
+                            <span class="sk-kpi-icon sk-ic-indigo">
+                                <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Completed</span>
+                                <strong class="sk-kpi-value">{completedProjectCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-amber" onclick={goApplications}>
+                            <span class="sk-kpi-icon sk-ic-amber">
+                                <lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Pending Apps</span>
+                                <strong class="sk-kpi-value">{pendingApplicationCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-emerald" onclick={goApplications}>
+                            <span class="sk-kpi-icon sk-ic-emerald">
+                                <lightning-icon icon-name="utility:like" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Accepted Apps</span>
+                                <strong class="sk-kpi-value">{acceptedApplicationCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-rose" onclick={goApplications}>
+                            <span class="sk-kpi-icon sk-ic-rose">
+                                <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Rejected Apps</span>
+                                <strong class="sk-kpi-value">{rejectedApplicationCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-teal" onclick={goTeams}>
+                            <span class="sk-kpi-icon sk-ic-teal">
+                                <lightning-icon icon-name="utility:groups" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Total Teams</span>
+                                <strong class="sk-kpi-value">{teamCount}</strong>
+                            </span>
+                        </button>
+
+                        <button class="sk-kpi sk-a-slate" onclick={goTasks}>
+                            <span class="sk-kpi-icon sk-ic-slate">
+                                <lightning-icon icon-name="utility:task" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-kpi-body">
+                                <span class="sk-kpi-label">Project Tasks</span>
+                                <strong class="sk-kpi-value">{taskCount}</strong>
+                            </span>
+                        </button>
+                    </section>
+
+                    <!-- ROW 2: Quick Actions Strip (4 equal-width tiles) -->
+                    <section class="sk-quick-grid" aria-label="Quick actions">
+                        <button class="sk-qa-card" onclick={handleNewProject}>
+                            <span class="sk-kpi-icon sk-ic-blue">
+                                <lightning-icon icon-name="utility:new" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-qa-copy">
+                                <strong>Create Project</strong>
+                                <span>Set skills, capacity &amp; deadline</span>
+                            </span>
+                        </button>
+                        <button class="sk-qa-card" onclick={handleNewDeveloper}>
+                            <span class="sk-kpi-icon sk-ic-indigo">
+                                <lightning-icon icon-name="utility:adduser" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-qa-copy">
+                                <strong>Register Developer</strong>
+                                <span>Auto-generates DEV-XXXX ID</span>
+                            </span>
+                        </button>
+                        <button class="sk-qa-card" onclick={goSkills}>
+                            <span class="sk-kpi-icon sk-ic-violet">
+                                <lightning-icon icon-name="utility:knowledge_base" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-qa-copy">
+                                <strong>Manage Skills</strong>
+                                <span>{skillCount} verified skills in catalog</span>
+                            </span>
+                        </button>
+                        <button class="sk-qa-card" onclick={goEmailLogs}>
+                            <span class="sk-kpi-icon sk-ic-emerald">
+                                <lightning-icon icon-name="utility:email" size="x-small"></lightning-icon>
+                            </span>
+                            <span class="sk-qa-copy">
+                                <strong>Email Audit Logs</strong>
+                                <span>Verify notification queuing</span>
+                            </span>
+                        </button>
+                    </section>
+
+                    <!-- ROW 3: Developer Availability & Project Status Overview -->
+                    <section class="sk-two-col">
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">WORKFORCE READINESS</p>
+                                    <h2>Developer Availability Overview</h2>
+                                </div>
+                                <button class="sk-link-btn" onclick={goDevelopers}>View All →</button>
+                            </div>
+                            <div class="sk-card-body sk-donut-layout">
+                                <div class="sk-donut-wrap">
+                                    <svg width="144" height="144" viewBox="0 0 136 136" role="img" aria-label="Developer availability chart">
+                                        <circle cx="68" cy="68" r="52" fill="none" stroke="#f1f5f9" stroke-width="16"></circle>
+                                        <template if:true={hasAvailDonut}>
+                                            <template for:each={availabilityDonutSegments} for:item="seg">
+                                                <circle
+                                                    key={seg.status}
+                                                    cx="68" cy="68" r="52" fill="none"
+                                                    stroke={seg.color} stroke-width="16"
+                                                    stroke-dasharray={seg.dashArray}
+                                                    stroke-dashoffset={seg.dashOffset}
+                                                    transform="rotate(-90 68 68)">
+                                                </circle>
+                                            </template>
                                         </template>
+                                    </svg>
+                                    <div class="sk-donut-center">
+                                        <strong>{developerCount}</strong>
+                                        <span>Developers</span>
+                                    </div>
+                                </div>
+                                <div class="sk-legend">
+                                    <template for:each={availabilityLegend} for:item="l">
+                                        <div key={l.status} class="sk-legend-row">
+                                            <span class="sk-dot" style={l.dotStyle}></span>
+                                            <span class="sk-legend-name">{l.status}</span>
+                                            <strong class="sk-num">{l.count}</strong>
+                                            <span class="sk-muted">({l.percentage}%)</span>
+                                        </div>
                                     </template>
-                                </svg>
-                                <div class="sk-donut-center">
-                                    <strong>{developerCount}</strong>
-                                    <span>Devs</span>
                                 </div>
                             </div>
-                            <div class="sk-legend">
-                                <template for:each={availabilityLegend} for:item="l">
-                                    <div key={l.status} class="sk-legend-row">
-                                        <span class="sk-dot" style={l.dotStyle}></span>
-                                        <span class="sk-legend-name">{l.status}</span>
-                                        <strong>{l.count}</strong>
-                                        <span class="sk-muted">({l.percentage}%)</span>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </article>
+                        </article>
 
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">PORTFOLIO HEALTH</p>
-                                <h2>Project Status Distribution</h2>
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">PORTFOLIO HEALTH</p>
+                                    <h2>Project Status Overview</h2>
+                                </div>
+                                <button class="sk-link-btn" onclick={goProjects}>Projects →</button>
                             </div>
-                            <button class="sk-link-btn" onclick={goProjects}>Projects →</button>
-                        </div>
-                        <div class="sk-donut-layout">
-                            <div class="sk-donut-wrap">
-                                <svg width="136" height="136" viewBox="0 0 136 136">
-                                    <circle cx="68" cy="68" r="52" fill="none" stroke="#f1f5f9" stroke-width="16"></circle>
-                                    <template if:true={hasProjDonut}>
-                                        <template for:each={projectDonutSegments} for:item="seg">
-                                            <circle
-                                                key={seg.status}
-                                                cx="68" cy="68" r="52" fill="none"
-                                                stroke={seg.color} stroke-width="16"
-                                                stroke-dasharray={seg.dashArray}
-                                                stroke-dashoffset={seg.dashOffset}
-                                                transform="rotate(-90 68 68)">
-                                            </circle>
+                            <div class="sk-card-body sk-donut-layout">
+                                <div class="sk-donut-wrap">
+                                    <svg width="144" height="144" viewBox="0 0 136 136" role="img" aria-label="Project status chart">
+                                        <circle cx="68" cy="68" r="52" fill="none" stroke="#f1f5f9" stroke-width="16"></circle>
+                                        <template if:true={hasProjDonut}>
+                                            <template for:each={projectDonutSegments} for:item="seg">
+                                                <circle
+                                                    key={seg.status}
+                                                    cx="68" cy="68" r="52" fill="none"
+                                                    stroke={seg.color} stroke-width="16"
+                                                    stroke-dasharray={seg.dashArray}
+                                                    stroke-dashoffset={seg.dashOffset}
+                                                    transform="rotate(-90 68 68)">
+                                                </circle>
+                                            </template>
                                         </template>
+                                    </svg>
+                                    <div class="sk-donut-center">
+                                        <strong>{projectCount}</strong>
+                                        <span>Projects</span>
+                                    </div>
+                                </div>
+                                <div class="sk-bars-tight">
+                                    <template for:each={projectStatusBreakdown} for:item="item">
+                                        <div key={item.status} class="sk-mini-bar-row">
+                                            <div class="sk-mini-bar-head">
+                                                <span>{item.status}</span>
+                                                <strong class="sk-num">{item.count} ({item.percentage}%)</strong>
+                                            </div>
+                                            <div class="sk-bar-track"><div class="sk-bar-fill" style={item.barStyle}></div></div>
+                                        </div>
                                     </template>
-                                </svg>
-                                <div class="sk-donut-center">
-                                    <strong>{projectCount}</strong>
-                                    <span>Projects</span>
                                 </div>
                             </div>
-                            <div class="sk-bars-tight">
-                                <template for:each={projectStatusBreakdown} for:item="item">
-                                    <div key={item.status} class="sk-mini-bar-row">
-                                        <div class="sk-mini-bar-head">
-                                            <span>{item.status}</span>
-                                            <strong>{item.count} ({item.percentage}%)</strong>
-                                        </div>
-                                        <div class="sk-bar-track"><div class="sk-bar-fill" style={item.barStyle}></div></div>
+                        </article>
+                    </section>
+
+                    <!-- ROW 4: Monthly Project Creation & Skills Distribution -->
+                    <section class="sk-two-col">
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">CREATION VELOCITY (6 MONTHS)</p>
+                                    <h2>Monthly Project Creation</h2>
+                                </div>
+                            </div>
+                            <div class="sk-card-body">
+                                <template if:true={hasMonthlyTrend}>
+                                    <div class="sk-col-chart">
+                                        <template for:each={monthlyTrend} for:item="pt">
+                                            <div key={pt.key} class="sk-col-slot" title={pt.title}>
+                                                <span class="sk-col-val">{pt.count}</span>
+                                                <div class="sk-col-track">
+                                                    <div class={pt.colClass} style={pt.colStyle}></div>
+                                                </div>
+                                                <span class="sk-col-lbl">{pt.label}</span>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>
-                        </div>
-                    </article>
-                </section>
+                        </article>
 
-                <!-- CHARTS ROW 2: Monthly Project Creation + Skills Distribution -->
-                <section class="sk-two-col">
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">CREATION VELOCITY (6 MONTHS)</p>
-                                <h2>Monthly Project Creation</h2>
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">SUPPLY VS DEMAND • {skillCount} SKILLS</p>
+                                    <h2>Skills Distribution</h2>
+                                </div>
+                                <button class="sk-link-btn" onclick={goSkills}>Manage →</button>
                             </div>
-                        </div>
-                        <template if:true={hasMonthlyTrend}>
-                            <div class="sk-col-chart">
-                                <template for:each={monthlyTrend} for:item="pt">
-                                    <div key={pt.key} class="sk-col-slot" title={pt.title}>
-                                        <span class="sk-col-val">{pt.count}</span>
-                                        <div class="sk-col-track">
-                                            <div class={pt.colClass} style={pt.colStyle}></div>
-                                        </div>
-                                        <span class="sk-col-lbl">{pt.label}</span>
+                            <div class="sk-card-body">
+                                <div class="sk-dist-legend">
+                                    <span><i class="sk-sw-indigo"></i> Developers</span>
+                                    <span><i class="sk-sw-emerald"></i> Project Demand</span>
+                                </div>
+                                <template if:true={hasSkillsDist}>
+                                    <div class="sk-dist-list">
+                                        <template for:each={skillsDistribution} for:item="s">
+                                            <div key={s.id} class="sk-dist-row">
+                                                <div class="sk-dist-name">
+                                                    <strong>{s.name}</strong>
+                                                    <span class="sk-muted sk-num">{s.developerCount} devs / {s.projectCount} proj</span>
+                                                </div>
+                                                <div class="sk-dist-bars">
+                                                    <div class="sk-bar-track sk-bar-xs"><div class="sk-bar-fill sk-fill-indigo" style={s.devBarStyle}></div></div>
+                                                    <div class="sk-bar-track sk-bar-xs"><div class="sk-bar-fill sk-fill-emerald" style={s.projBarStyle}></div></div>
+                                                </div>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>
-                        </template>
-                    </article>
+                        </article>
+                    </section>
 
-                    <article class="sk-card">
+                    <!-- ROW 5: Full-Width Recent Projects Table -->
+                    <section class="sk-card sk-section-gap">
                         <div class="sk-card-head">
                             <div>
-                                <p class="sk-eyebrow">SUPPLY VS DEMAND • {skillCount} SKILLS</p>
-                                <h2>Skills Distribution</h2>
+                                <p class="sk-eyebrow">PROJECT MANAGEMENT</p>
+                                <h2>Recent Projects</h2>
                             </div>
-                            <button class="sk-link-btn" onclick={goSkills}>Manage →</button>
+                            <button class="sk-link-btn" onclick={goProjects}>All Projects →</button>
                         </div>
-                        <div class="sk-dist-legend">
-                            <span><i class="sk-sw-indigo"></i> Developers</span>
-                            <span><i class="sk-sw-emerald"></i> Project Demand</span>
-                        </div>
-                        <template if:true={hasSkillsDist}>
-                            <div class="sk-dist-list">
-                                <template for:each={skillsDistribution} for:item="s">
-                                    <div key={s.id} class="sk-dist-row">
-                                        <div class="sk-dist-name">
-                                            <strong>{s.name}</strong>
-                                            <span class="sk-muted">{s.developerCount}d / {s.projectCount}p</span>
+                        <template if:true={hasRecentProjects}>
+                            <div class="sk-table-scroll">
+                                <table class="sk-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Project Name</th>
+                                            <th>Category</th>
+                                            <th class="sk-center">Team Size</th>
+                                            <th>Deadline</th>
+                                            <th>Priority</th>
+                                            <th>Status</th>
+                                            <th class="sk-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={recentProjects} for:item="p">
+                                            <tr key={p.id} class="sk-tr-click" data-id={p.id} data-object="Project__c" onclick={handleOpenRecord}>
+                                                <td><strong>{p.name}</strong></td>
+                                                <td><span class="sk-cat-pill">{p.category}</span></td>
+                                                <td class="sk-center sk-num"><strong>{p.teamSize}</strong></td>
+                                                <td class="sk-nowrap">
+                                                    <span>{p.deadlineDisplay}</span>
+                                                    <template if:true={p.isOverdue}>
+                                                        <span class="sk-badge sk-badge-rose sk-ml">Overdue</span>
+                                                    </template>
+                                                </td>
+                                                <td><span class={p.priorityClass}>{p.priority}</span></td>
+                                                <td><span class={p.statusClass}>{p.status}</span></td>
+                                                <td class="sk-right">
+                                                    <button class="sk-btn-row" data-id={p.id} data-object="Project__c" onclick={handleOpenRecord}>Open</button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template if:false={hasRecentProjects}>
+                            <p class="sk-empty-txt">No projects created yet.</p>
+                        </template>
+                    </section>
+
+                    <!-- ROW 6: Upcoming Deadlines & Top-Rated Developers -->
+                    <section class="sk-two-col">
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">SCHEDULE TRACKER</p>
+                                    <h2>Upcoming Deadlines</h2>
+                                </div>
+                                <button class="sk-link-btn" onclick={goProjects}>All →</button>
+                            </div>
+                            <div class="sk-card-body sk-list-stack">
+                                <template if:true={hasDeadlines}>
+                                    <template for:each={upcomingDeadlines} for:item="p">
+                                        <div key={p.id} class="sk-list-row" data-id={p.id} data-object="Project__c" onclick={handleOpenRecord}>
+                                            <div class="sk-row-copy">
+                                                <strong>{p.name}</strong>
+                                                <span class="sk-sub">{p.category} • Due {p.deadlineDisplay}</span>
+                                            </div>
+                                            <span class={p.daysClass}>{p.daysLabel}</span>
                                         </div>
-                                        <div class="sk-dist-bars">
-                                            <div class="sk-bar-track sk-bar-xs"><div class="sk-bar-fill sk-fill-indigo" style={s.devBarStyle}></div></div>
-                                            <div class="sk-bar-track sk-bar-xs"><div class="sk-bar-fill sk-fill-emerald" style={s.projBarStyle}></div></div>
-                                        </div>
-                                    </div>
+                                    </template>
+                                </template>
+                                <template if:false={hasDeadlines}>
+                                    <p class="sk-empty-txt">No active project deadlines scheduled.</p>
                                 </template>
                             </div>
-                        </template>
-                    </article>
-                </section>
+                        </article>
 
-                <!-- ROW 3: Upcoming Deadlines + Top-Rated Developers -->
-                <section class="sk-two-col">
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">SCHEDULE TRACKER</p>
-                                <h2>Upcoming Deadlines</h2>
-                            </div>
-                            <button class="sk-link-btn" onclick={goProjects}>All →</button>
-                        </div>
-                        <template if:true={hasDeadlines}>
-                            <template for:each={upcomingDeadlines} for:item="p">
-                                <div key={p.id} class="sk-list-row" data-id={p.id} data-object="Project__c" onclick={handleOpenRecord}>
-                                    <div>
-                                        <strong>{p.name}</strong>
-                                        <span class="sk-sub">{p.category} • Due {p.deadlineDisplay}</span>
-                                    </div>
-                                    <span class={p.daysClass}>{p.daysLabel}</span>
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">TOP PERFORMERS</p>
+                                    <h2>Top-Rated Developers</h2>
                                 </div>
-                            </template>
-                        </template>
-                        <template if:false={hasDeadlines}>
-                            <p class="sk-empty-txt">No active project deadlines scheduled.</p>
-                        </template>
-                    </article>
-
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">TOP PERFORMERS</p>
-                                <h2>Top-Rated Developers</h2>
+                                <button class="sk-link-btn" onclick={goDevSkills}>Skills →</button>
                             </div>
-                            <button class="sk-link-btn" onclick={goDevSkills}>Skills →</button>
-                        </div>
-                        <template if:true={hasTopRated}>
-                            <template for:each={topRatedDevelopers} for:item="d">
-                                <div key={d.id} class="sk-list-row" data-id={d.id} data-object="Developer__c" onclick={handleOpenRecord}>
-                                    <div class="sk-dev-left">
-                                        <div class="sk-mini-avatar">{d.initials}</div>
-                                        <div>
-                                            <strong>{d.name}</strong>
-                                            <span class="sk-sub">{d.developerCode} • {d.yearsDisplay}</span>
+                            <div class="sk-card-body sk-list-stack">
+                                <template if:true={hasTopRated}>
+                                    <template for:each={topRatedDevelopers} for:item="d">
+                                        <div key={d.id} class="sk-list-row" data-id={d.id} data-object="Developer__c" onclick={handleOpenRecord}>
+                                            <div class="sk-dev-left">
+                                                <div class="sk-mini-avatar">{d.initials}</div>
+                                                <div class="sk-row-copy">
+                                                    <strong>{d.name}</strong>
+                                                    <span class="sk-sub">{d.developerCode} • {d.yearsDisplay}</span>
+                                                </div>
+                                            </div>
+                                            <div class="sk-dev-right">
+                                                <span class="sk-rating-pill">★ {d.ratingDisplay}</span>
+                                                <span class={d.availClass}>{d.availability}</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="sk-dev-right">
-                                        <span class="sk-rating-pill">★ {d.ratingDisplay}</span>
-                                        <span class={d.availClass}>{d.availability}</span>
-                                    </div>
+                                    </template>
+                                </template>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- ROW 7: Recent Activities & Team Allocation Overview -->
+                    <section class="sk-two-col">
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">LIVE TIMELINE</p>
+                                    <h2>Recent Developer Activities</h2>
                                 </div>
-                            </template>
-                        </template>
-                    </article>
-                </section>
-
-                <!-- ROW 4: Recent Activities + Recent Applications + Team Allocation -->
-                <section class="sk-three-col">
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">LIVE TIMELINE</p>
-                                <h2>Recent Activities</h2>
                             </div>
-                        </div>
-                        <template if:true={hasActivities}>
-                            <div class="sk-activity-list">
-                                <template for:each={recentActivities} for:item="a">
-                                    <div key={a.id} class="sk-act-row" data-id={a.id} data-object={a.objectApiName} onclick={handleOpenRecord}>
-                                        <div class={a.iconWrapClass}>
-                                            <lightning-icon icon-name={a.iconName} size="xx-small"></lightning-icon>
-                                        </div>
-                                        <div class="sk-act-body">
-                                            <strong>{a.title}</strong>
-                                            <span class="sk-sub">{a.detail}</span>
+                            <div class="sk-card-body sk-activity-list">
+                                <template if:true={hasActivities}>
+                                    <template for:each={recentActivities} for:item="a">
+                                        <div key={a.id} class="sk-act-row" data-id={a.id} data-object={a.objectApiName} onclick={handleOpenRecord}>
+                                            <div class={a.iconWrapClass}>
+                                                <lightning-icon icon-name={a.iconName} size="xx-small"></lightning-icon>
+                                            </div>
+                                            <div class="sk-act-body">
+                                                <strong>{a.title}</strong>
+                                                <span class="sk-sub">{a.detail}</span>
+                                            </div>
                                             <span class="sk-time">{a.timeLabel}</span>
                                         </div>
-                                    </div>
+                                    </template>
                                 </template>
                             </div>
-                        </template>
-                    </article>
+                        </article>
 
-                    <article class="sk-card">
+                        <article class="sk-card">
+                            <div class="sk-card-head">
+                                <div>
+                                    <p class="sk-eyebrow">CAPACITY &amp; ROSTER</p>
+                                    <h2>Team Allocation Overview</h2>
+                                </div>
+                                <button class="sk-link-btn" onclick={goTeams}>Teams →</button>
+                            </div>
+                            <div class="sk-card-body sk-list-stack">
+                                <template if:true={hasTeams}>
+                                    <template for:each={teamAllocations} for:item="t">
+                                        <div key={t.id} class="sk-team-row" data-id={t.id} data-object="Team__c" onclick={handleOpenRecord}>
+                                            <div class="sk-mini-bar-head">
+                                                <strong>{t.name}</strong>
+                                                <span class="sk-cap sk-num">{t.memberCount} / {t.capacity}</span>
+                                            </div>
+                                            <span class="sk-sub">{t.projectName} • Lead: {t.teamLeadName}</span>
+                                            <div class="sk-bar-track sk-bar-xs sk-mt">
+                                                <div class={t.barClass} style={t.barStyle}></div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </template>
+                                <template if:false={hasTeams}>
+                                    <p class="sk-empty-txt">No teams formed yet.</p>
+                                </template>
+                            </div>
+                        </article>
+                    </section>
+
+                    <!-- ROW 8: Full-Width Recent Applications Table -->
+                    <section class="sk-card">
                         <div class="sk-card-head">
                             <div>
                                 <p class="sk-eyebrow">FCFS PIPELINE</p>
                                 <h2>Recent Applications</h2>
                             </div>
-                            <button class="sk-link-btn" onclick={goApplications}>All →</button>
+                            <button class="sk-link-btn" onclick={goApplications}>All Applications →</button>
                         </div>
                         <template if:true={hasApps}>
-                            <template for:each={recentApplications} for:item="a">
-                                <div key={a.id} class="sk-list-row" data-id={a.id} data-object="Application__c" onclick={handleOpenRecord}>
-                                    <div>
-                                        <strong>{a.developerName}</strong>
-                                        <span class="sk-sub">{a.name} • {a.projectName}</span>
-                                    </div>
-                                    <div class="sk-dev-right">
-                                        <span class="sk-score-chip">{a.scoreDisplay}</span>
-                                        <span class={a.statusClass}>{a.status}</span>
-                                    </div>
-                                </div>
-                            </template>
-                        </template>
-                    </article>
-
-                    <article class="sk-card">
-                        <div class="sk-card-head">
-                            <div>
-                                <p class="sk-eyebrow">CAPACITY</p>
-                                <h2>Team Allocation Overview</h2>
+                            <div class="sk-table-scroll">
+                                <table class="sk-table">
+                                    <thead>
+                                        <tr>
+                                            <th>App #</th>
+                                            <th>Developer</th>
+                                            <th>Project</th>
+                                            <th class="sk-center">Match Score</th>
+                                            <th>Status</th>
+                                            <th>Note / Reason</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={recentApplications} for:item="a">
+                                            <tr key={a.id} class="sk-tr-click" data-id={a.id} data-object="Application__c" onclick={handleOpenRecord}>
+                                                <td class="sk-nowrap"><strong>{a.name}</strong></td>
+                                                <td>
+                                                    <strong>{a.developerName}</strong>
+                                                    <span class="sk-code sk-ml">{a.developerCode}</span>
+                                                </td>
+                                                <td>{a.projectName}</td>
+                                                <td class="sk-center"><span class="sk-score-chip">{a.scoreDisplay}</span></td>
+                                                <td><span class={a.statusClass}>{a.status}</span></td>
+                                                <td class="sk-muted">{a.rejectionReason}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
                             </div>
-                            <button class="sk-link-btn" onclick={goTeams}>Teams →</button>
-                        </div>
-                        <template if:true={hasTeams}>
-                            <template for:each={teamAllocations} for:item="t">
-                                <div key={t.id} class="sk-team-row" data-id={t.id} data-object="Team__c" onclick={handleOpenRecord}>
-                                    <div class="sk-mini-bar-head">
-                                        <strong>{t.name}</strong>
-                                        <span class="sk-cap">{t.memberCount}/{t.capacity}</span>
-                                    </div>
-                                    <span class="sk-sub">{t.projectName}</span>
-                                    <div class="sk-bar-track sk-bar-xs sk-mt">
-                                        <div class={t.barClass} style={t.barStyle}></div>
-                                    </div>
-                                </div>
-                            </template>
                         </template>
-                    </article>
-                </section>
+                        <template if:false={hasApps}>
+                            <p class="sk-empty-txt">No applications submitted yet.</p>
+                        </template>
+                    </section>
+                </template>
             </template>
-        </template>
+        </div>
     </div>
 </template>

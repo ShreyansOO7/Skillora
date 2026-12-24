@@ -1,85 +1,758 @@
-:host { display: block; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0f172a; }
-.sas-layout { display: flex; min-height: 82vh; background: #f4f7fb; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px -18px rgba(15,23,42,0.22); position: relative; }
+:host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+}
 
-/* Sidebar */
-.sas-sidebar { width: 240px; flex-shrink: 0; background: linear-gradient(180deg, #0b1f3a 0%, #111c44 65%, #1e1b4b 100%); color: #e2e8f0; display: flex; flex-direction: column; padding: 16px 12px; gap: 14px; }
-.sas-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-.sas-brand-logo { width: 38px; height: 38px; border-radius: 11px; background: #fff; padding: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.sas-brand-logo img { width: 100%; height: 100%; object-fit: contain; }
-.sas-brand strong { display: block; font-size: 16px; font-weight: 800; color: #fff; line-height: 1.1; }
-.sas-brand span { font-size: 10px; color: #a5b4fc; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+*, *::before, *::after {
+    box-sizing: border-box;
+}
 
-.sas-mode-switch { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 3px; }
-.sas-mode-btn { border: none; background: transparent; color: #cbd5e1; padding: 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: background 0.16s ease; }
-.sas-mode-active { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+/* ===========================
+   ROOT SHELL LAYOUT (NO OVERFLOW TRAP)
+=========================== */
+.sas-layout {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: calc(100vh - 108px);
+    background: #f4f7fb;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 28px -18px rgba(15, 23, 42, 0.2);
+}
 
-.sas-nav { flex: 1; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
-.sas-nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; color: #cbd5e1; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease; }
-.sas-nav-btn:hover { background: rgba(255,255,255,0.09); color: #fff; transform: translateX(2px); }
-.sas-nav-active { background: linear-gradient(90deg, rgba(59,130,246,0.38), rgba(124,58,237,0.38)); color: #fff; border: 1px solid rgba(165,180,252,0.35); }
+.sas-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.22);
+    z-index: 450;
+}
 
-.sas-sidebar-footer { display: flex; align-items: center; gap: 9px; padding: 10px 6px 2px; border-top: 1px solid rgba(255,255,255,0.1); }
-.sas-user-avatar { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.sas-user-meta { min-width: 0; }
-.sas-user-meta strong { display: block; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sas-user-meta span { display: block; font-size: 10px; color: #94a3b8; }
+/* ===========================
+   SIDEBAR
+=========================== */
+.sas-sidebar {
+    width: 236px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0b1b35 0%, #111e42 60%, #1d1b4b 100%);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 12px;
+    gap: 12px;
+    border-radius: 13px 0 0 13px;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    min-height: calc(100vh - 110px);
+}
 
-/* Main area */
-.sas-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sas-topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; }
-.sas-top-left { display: flex; align-items: center; gap: 12px; }
-.sas-menu-btn { display: none; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 16px; cursor: pointer; }
-.sas-crumb { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6d28d9; }
-.sas-topbar h1 { margin: 0; font-size: 19px; font-weight: 800; color: #0b1f3a; }
-.sas-top-right { display: flex; gap: 8px; align-items: center; }
-.sas-top-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; border-radius: 10px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
-.sas-top-icon { padding: 7px 9px; background: #fff; border-color: #cbd5e1; color: #334155; }
+.sas-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 2px 6px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
 
-.sas-content { flex: 1; overflow-y: auto; }
-.sas-page { padding: 18px; }
-.sas-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
-.sas-head-card { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-.sas-head-card h2, .sas-card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: #0b1f3a; }
-.sas-head-card p { margin: 0; font-size: 12.5px; color: #64748b; }
+.sas-brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sas-brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sas-brand-copy {
+    min-width: 0;
+}
+
+.sas-brand-copy strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.sas-brand-copy span {
+    display: block;
+    font-size: 10px;
+    color: #a5b4fc;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+}
+
+.sas-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 3px;
+}
+
+.sas-mode-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.sas-mode-active {
+    background: linear-gradient(135deg, #2563eb, #6d28d9);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+}
+
+.sas-nav {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sas-nav::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.sas-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.sas-nav-section {
+    margin: 0 0 3px 10px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: rgba(165, 180, 252, 0.65);
+}
+
+.sas-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 33px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.sas-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.sas-nav-active {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.34), rgba(124, 58, 237, 0.34));
+    border-color: rgba(165, 180, 252, 0.32);
+    color: #ffffff;
+}
+
+.sas-nav-icon {
+    width: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sas-nav-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sas-sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 6px 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sas-user-avatar,
+.sas-top-avatar {
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #ffffff;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sas-user-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+}
+
+.sas-user-meta {
+    min-width: 0;
+}
+
+.sas-user-meta strong {
+    display: block;
+    font-size: 12px;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sas-user-meta span {
+    display: block;
+    font-size: 10px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ===========================
+   MAIN COLUMN & TOP HEADER
+=========================== */
+.sas-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sas-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 10px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e9f2;
+    border-radius: 0 13px 0 0;
+    position: sticky;
+    top: 0;
+    z-index: 480;
+}
+
+.sas-top-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.sas-menu-btn {
+    display: none;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.sas-top-titles {
+    min-width: 0;
+}
+
+.sas-crumb {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6366f1;
+    line-height: 1.2;
+}
+
+.sas-topbar h1 {
+    margin: 2px 0 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0b1f3a;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Global search */
+.sas-top-search {
+    position: relative;
+    flex: 1;
+    max-width: 420px;
+    min-width: 140px;
+}
+
+.sas-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    background: #f4f7fb;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.sas-search-wrap:focus-within {
+    background: #ffffff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+.sas-search-icon {
+    flex-shrink: 0;
+    opacity: 0.65;
+}
+
+.sas-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12.5px;
+    color: #0f172a;
+}
+
+.sas-search-clear {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+/* Header right actions */
+.sas-top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.sas-rel {
+    position: relative;
+}
+
+.sas-icon-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.sas-icon-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.sas-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+}
+
+.sas-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 10px 0 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.sas-profile-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.sas-top-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 10.5px;
+}
+
+.sas-profile-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b1f3a;
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Popovers */
+.sas-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.25);
+    z-index: 520;
+    overflow: hidden;
+}
+
+.sas-search-drop {
+    left: 0;
+    right: 0;
+    padding: 6px;
+}
+
+.sas-notif-drop {
+    right: 0;
+    width: 310px;
+    padding: 6px;
+}
+
+.sas-profile-drop {
+    right: 0;
+    width: 230px;
+    padding: 6px;
+}
+
+.sas-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+    color: #0b1f3a;
+}
+
+.sas-pop-link {
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sas-pop-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s ease;
+}
+
+.sas-pop-row:hover {
+    background: #eff6ff;
+}
+
+.sas-pop-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #eef2ff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sas-pop-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.sas-pop-copy strong {
+    display: block;
+    font-size: 12px;
+    color: #0b1f3a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sas-pop-copy span {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sas-notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.sas-dot-amber { background: #f59e0b; }
+.sas-dot-rose { background: #e11d48; }
+.sas-dot-blue { background: #3b82f6; }
+
+.sas-pop-empty {
+    padding: 16px 10px;
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.sas-profile-card {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 4px;
+}
+
+.sas-profile-card strong {
+    display: block;
+    font-size: 13px;
+    color: #0b1f3a;
+}
+
+.sas-profile-card span {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.sas-menu-item {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+}
+
+.sas-menu-item:hover {
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+/* ===========================
+   CONTENT & DIRECTORY VIEWS
+=========================== */
+.sas-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.sas-page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.sas-card {
+    background: #ffffff;
+    border: 1px solid #e5e9f2;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
+    min-width: 0;
+}
+
+.sas-head-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.sas-head-card h2,
+.sas-card h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #0b1f3a;
+}
+
+.sas-head-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #64748b;
+}
+
 .sas-search { margin-bottom: 12px; max-width: 420px; display: block; }
-.sas-proj-picker { min-width: 280px; } .sas-filter-sel { min-width: 180px; }
-.sas-scroll { overflow-x: auto; }
+.sas-proj-picker { min-width: 280px; }
+.sas-filter-sel { min-width: 180px; }
+.sas-scroll { overflow-x: auto; width: 100%; }
 .sas-table { width: 100%; border-collapse: collapse; }
-.sas-table th { text-align: left; padding: 10px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
-.sas-table td { padding: 11px 10px; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; }
-.sas-row-click { cursor: pointer; } .sas-row-click:hover { background: #eff6ff; }
-.sas-code { font-family: Consolas, monospace; background: #eef2ff; color: #3730a3; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
-.sas-cat-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #eef2ff; color: #3730a3; font-size: 10.5px; font-weight: 700; }
-.sas-badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+.sas-table th { text-align: left; padding: 10px 12px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; background: #f8fafc; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+.sas-table td { padding: 12px; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.sas-row-click { cursor: pointer; transition: background 0.14s ease; }
+.sas-row-click:hover { background: #eff6ff; }
+.sas-code { font-family: Consolas, monospace; background: #eef2ff; color: #3730a3; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.sas-cat-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #eef2ff; color: #3730a3; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.sas-badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
 .sas-badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
 .sas-badge-rose { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 .sas-badge-indigo { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
 .sas-badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 .sas-badge-slate { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 .sas-muted { color: #64748b; font-size: 12px; }
-.sas-btn-primary { border: none; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border-radius: 10px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-.sas-btn-outline { border: 1px solid #cbd5e1; background: #fff; color: #1e40af; border-radius: 10px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-.sas-btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-.sas-match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.sas-match-card { margin-bottom: 0; }
-.sas-match-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.sas-btn-primary { border: none; background: linear-gradient(135deg, #2563eb, #6d28d9); color: #fff; border-radius: 9px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.sas-btn-outline { border: 1px solid #cbd5e1; background: #fff; color: #1e40af; border-radius: 9px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.sas-btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.sas-match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.sas-match-card { margin-bottom: 0; display: flex; flex-direction: column; }
+.sas-match-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
 .sas-match-top h3 { margin: 4px 0 0; font-size: 16px; color: #0b1f3a; }
 .sas-score-big { font-size: 24px; font-weight: 800; color: #4f46e5; }
 .sas-bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
 .sas-bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #7c3aed); border-radius: 999px; }
 .sas-match-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #334155; }
 .sas-reason { margin: 6px 0 0; font-size: 11px; color: #b45309; }
-.sas-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sas-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
 .sas-kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; gap: 8px; }
 .sas-hint { margin: 12px 0 0; font-size: 11.5px; color: #475569; background: #f8fafc; padding: 10px; border-radius: 10px; }
 .sas-sub-h { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: #0b1f3a; }
-.sas-reports-box { text-align: center; padding: 36px 20px; }
-.sas-reports-box .sas-btn-row { justify-content: center; }
+.sas-reports-box { text-align: center; padding: 40px 20px; }
 .sas-empty { text-align: center; color: #64748b; padding: 28px; }
 
-@media (max-width: 900px) {
-    .sas-menu-btn { display: inline-block; }
-    .sas-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 8900; transform: translateX(-100%); transition: transform 0.22s ease; }
-    .sas-sidebar-open { transform: translateX(0); }
-    .sas-match-grid, .sas-two-col { grid-template-columns: 1fr; }
+/* ===========================
+   RESPONSIVE BREAKPOINTS
+=========================== */
+@media (max-width: 1024px) {
+    .sas-menu-btn {
+        display: inline-flex;
+    }
+    .sas-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        min-height: 100vh;
+        border-radius: 0;
+        z-index: 500;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: 12px 0 36px rgba(15, 23, 42, 0.35);
+    }
+    .sas-sidebar-open {
+        transform: translateX(0);
+    }
+    .sas-topbar {
+        border-radius: 13px 13px 0 0;
+    }
+    .sas-profile-name {
+        display: none;
+    }
+    .sas-match-grid,
+    .sas-two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .sas-topbar {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        gap: 10px;
+    }
+    .sas-top-search {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+    }
+    .sas-page {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sas-layout {
+        border-radius: 8px;
+    }
+    .sas-topbar h1 {
+        font-size: 16px;
+    }
+    .sas-notif-drop {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: 112px;
+        width: auto;
+    }
+    .sas-page {
+        padding: 12px;
+    }
 }

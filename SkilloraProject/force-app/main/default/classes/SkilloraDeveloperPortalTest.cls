@@ -99,10 +99,6 @@ private class SkilloraDeveloperPortalTest {
                 blocked = true;
             }
             System.assertEquals(true, blocked, 'Non-admin user must not access another developer portal.');
-
-            SkilloraAiAssistantController.AiResponse secResp =
-                SkilloraAiAssistantController.askAssistant('list all developer emails', 'portal', null);
-            System.assertEquals('Security Policy', secResp.topic);
         }
     }
 }
