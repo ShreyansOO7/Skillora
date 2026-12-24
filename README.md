@@ -1,4 +1,8 @@
-# Skillora — Intelligent Developer Project Management & Team Allocation System
+# Skillora
+
+Salesforce-based developer project management system featuring skill-based matching, automated FCFS team allocation, developer management, task tracking, email notifications, and interactive dashboards built with Apex and Lightning Web Components (LWC).
+
+## Intelligent Developer Project Management & Team Allocation System
 
 A Salesforce-native SaaS platform that connects developers with software projects using **weighted skill matching**, **transaction-safe First Come, First Served (FCFS) allocation**, **automated availability management**, **email notification workflows**, and the **Skillora AI Assistant**.
 
